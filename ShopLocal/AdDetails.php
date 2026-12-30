@@ -25,7 +25,7 @@ final class AdDetails
         $meta = $provider === 'meta';
         $level = str_ends_with($source, 'campaigns') ? 'campaign' : 'ad';
         $id = Reports::config($site, $provider, 'ID');
-        $token = Reports::config($site, $provider, 'TOKEN');
+        $token = AccessToken::get($site, $provider);
         $fetch ??= static fn($cursor) => Ads::download($site, $provider, $day, $id, $token, $level, $cursor);
         $stamp = gmdate('Y-m-d H:i:s');
         $cursor = '';

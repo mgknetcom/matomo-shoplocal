@@ -42,7 +42,7 @@ GRAPHQL;
     public static function query(int $site, string $query, array $variables): array
     {
         $host = getenv('SHOPLOCAL_SHOPIFY_HOST_' . $site);
-        $token = getenv('SHOPLOCAL_SHOPIFY_TOKEN_' . $site);
+        $token = AccessToken::get($site, 'shopify');
         if (
             !preg_match('/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/D', (string)$host)
             || !preg_match('/^[a-zA-Z0-9_-]+$/D', (string)$token)

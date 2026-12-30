@@ -56,7 +56,7 @@ final class Reports
     public static function download(int $site, string $source, string $day): array
     {
         $id = self::config($site, $source, 'ID');
-        $token = self::config($site, $source, 'TOKEN');
+        $token = AccessToken::get($site, $source);
         if (in_array($source, ['meta','googleads'], true)) {
             return Ads::download($site, $source, $day, $id, $token);
         }

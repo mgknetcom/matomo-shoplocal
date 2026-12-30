@@ -19,7 +19,7 @@ final class SearchDetails
                 throw new \InvalidArgumentException('Invalid Search Console property');
             }
             $url = 'https://www.googleapis.com/webmasters/v3/sites/' . rawurlencode($id) . '/searchAnalytics/query';
-            $token = Reports::config($site, 'gsc', 'TOKEN');
+            $token = AccessToken::get($site, 'gsc');
             $fetch = static fn($request) => Reports::request($url, $token, $request);
         }
         $stamp = gmdate('Y-m-d H:i:s');

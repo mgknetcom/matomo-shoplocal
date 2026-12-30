@@ -2,7 +2,28 @@
 
 A self-hosted ecommerce reporting plugin for Matomo On-Premise. Import daily sales snapshots on your own server and view them in Matomo without a new storefront tracker.
 
-**0.12.2 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.12.2) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+**0.12.3 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.12.3) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+
+## Automatic Docker lab
+
+From a trusted checkout run the following command with Docker Compose v2, Bash, curl, OpenSSL, Python 3, zip and unzip installed.
+
+```sh
+bash lab.sh start
+```
+
+This provisions a separate shoplocal-synthetic Compose project with persistent MariaDB and Matomo volumes. It installs and activates the local ShopLocal build. The collector restores missing plugin files at startup and checks activation each hour. Re-run the start command after pulling changes. Open [local Matomo](http://127.0.0.1:18767/) as owner using ADMIN_PASSWORD from the generated private .env. Open [Sources](http://127.0.0.1:18767/index.php?module=ShopLocal&action=sources&idSite=1&period=day&date=yesterday). The standard smoke database on port 18766 is separate.
+
+The collector runs immediately and hourly using synthetic inputs only. It invokes import code directly and records synthetic statuses. Sales and local files use yesterday in the site timezone. Calendar reports use UTC minus four days. Catalog and rolling snapshots use the capture date. Replays replace matching snapshots. No external account, actual scheduler credentials or live provider access are tested. Do not mount real credentials, production volumes or personal data in this project.
+
+```sh
+bash lab.sh status
+bash lab.sh run
+bash lab.sh check
+bash lab.sh stop
+```
+
+The check verifies fresh statuses and selected database counts. Stop retains the volumes. The lab is repository tooling and stays outside the plugin ZIP. For non-demo collection see [access token setup](PROVIDERS.md#automatic-access-tokens).
 
 See [scheduled local files](OPERATIONS.md#scheduled-local-files) for journeys, inventory, costs and customer mappings.
 

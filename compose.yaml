@@ -16,13 +16,38 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports: ["127.0.0.1:18766:80"]
+    ports: ["127.0.0.1:${SHOPLOCAL_LAB_PORT:-18766}:80"]
     volumes: [web:/var/www/html]
     environment:
       MATOMO_DATABASE_HOST: db
       MATOMO_DATABASE_USERNAME: pilot
       MATOMO_DATABASE_PASSWORD: ${DB_PASSWORD:?}
       MATOMO_DATABASE_DBNAME: matomo
+  collector:
+    profiles: [synthetic]
+    image: matomo:6.0.1-apache@sha256:f1ce5d6f3462d2f3e62839ebfa9653134c36772111bd3ff7cdd57ed7b17ab051
+    depends_on:
+      db:
+        condition: service_healthy
+    user: www-data
+    working_dir: /var/www/html
+    volumes:
+      - web:/var/www/html
+      - ./lab:/lab:ro
+      - ./tests:/fixtures:ro
+      - ./ShopLocal:/plugin:ro
+    environment:
+      MATOMO_DATABASE_HOST: db
+      MATOMO_DATABASE_USERNAME: pilot
+      MATOMO_DATABASE_PASSWORD: ${DB_PASSWORD:?}
+      MATOMO_DATABASE_DBNAME: matomo
+    entrypoint: ["/bin/sh", "/lab/worker.sh"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(is_file('/tmp/collected') && time()-filemtime('/tmp/collected')<3900 ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 volumes:
   web:
   data:

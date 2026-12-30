@@ -4,7 +4,7 @@ set -eu
 jar=$(mktemp)
 trap 'rm -f "$jar"' EXIT
 step(){
-  curl -fsSL -b "$jar" -c "$jar" "http://127.0.0.1:18766/index.php?action=$1" "${@:2}"
+  curl -fsSL -b "$jar" -c "$jar" "http://127.0.0.1:${SHOPLOCAL_LAB_PORT:-18766}/index.php?action=$1" "${@:2}"
 }
 step systemCheck >/dev/null
 step databaseSetup -d "host=db&username=pilot&password=$DB_PASSWORD&dbname=matomo&tables_prefix=matomo_&adapter=MYSQLI&schema=Mariadb&submit=Next" >/dev/null

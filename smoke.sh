@@ -88,3 +88,4 @@ data={name:pathlib.Path('tests/'+name+('.json' if name=='journey' else '.csv')).
 data['inventory']='\n'.join(line for line in data['inventory'].splitlines() if line.startswith(('day,','2024-01-08,')))+'\n'
 print(json.dumps(data))
 PY
+docker compose exec -T --user www-data app php -d display_errors=1 < tests/token.php

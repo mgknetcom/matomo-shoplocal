@@ -19,7 +19,7 @@ The example assumes the Matomo root and a copy of the fixture under tests. Subst
 ## Optional read-only connection
 
 1. Configure a Shopify app with read-only order and product access. Verify [Shopify access scopes](https://shopify.dev/docs/api/usage/access-scopes) and order access for the shop. Do not grant write permissions. Provision a valid Admin API token using the app's supported authentication flow. Manage rotation outside this plugin.
-2. In the server-side CLI and scheduler environment set SHOPLOCAL_SHOPIFY_HOST_1 to the canonical store hostname such as example.myshopify.com and SHOPLOCAL_SHOPIFY_TOKEN_1 to the token. Substitute the Matomo site ID in both variable names. Never enter secrets into a URL, Git, screenshots or the ZIP. The demo does not pass them into Docker.
+2. In the server-side CLI and scheduler environment set SHOPLOCAL_SHOPIFY_HOST_1 to the canonical store hostname such as example.myshopify.com and SHOPLOCAL_SHOPIFY_TOKEN_1 to the token. Eligible stores can instead use [automatic access tokens](PROVIDERS.md#automatic-access-tokens). Substitute the Matomo site ID in both variable names. Never enter secrets into a URL, Git, screenshots or the ZIP. The demo does not pass them into Docker.
 3. On staging, choose a closed date within the previous 58 days. Run the following from the Matomo root, replacing YYYY-MM-DD. Check the command result and compare the daily CSV with an independent control export before automating.
 
 ~~~sh

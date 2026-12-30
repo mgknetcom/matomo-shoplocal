@@ -15,7 +15,7 @@ Supply the correct date yourself for offline responses. Replaying a date replace
 
 ## Optional read-only access
 
-Use a secret manager to set environment variables for the CLI and scheduler. Replace suffix 1 with the numeric site ID. Supply valid short-lived access tokens and manage refresh outside this plugin. The plugin does not request write permissions. Verify access, consent and quotas for the account before enabling.
+Use a secret manager to set environment variables for the CLI and scheduler. Replace suffix 1 with the numeric site ID. Use direct access tokens or [automatic access tokens](#automatic-access-tokens). The plugin does not request write permissions. Verify access, consent and quotas for the account before enabling.
 
 | Source | ID variable | Token variable | OAuth scope |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Enable SHOPLOCAL_META_ENABLED_1 or SHOPLOCAL_GOOGLEADS_ENABLED_1 with value 1 fo
 
 ## GA4 detail reports
 
-Version 0.12 adds three independent daily [Data API reports](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema). Each uses the existing GA4 property ID and read-only access token. Supply a valid token to the scheduler at runtime. Refresh remains external. The totals switch can stay off. Replace site 1 throughout.
+Version 0.12 adds three independent daily [Data API reports](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema). Each uses the existing GA4 property ID and read-only access token. Supply a valid token to the scheduler at runtime. Optional renewal is described below. The totals switch can stay off. Replace site 1 throughout.
 
 | Source | Enable with value 1 | Dimensions | Metrics |
 |---|---|---|---|
@@ -85,3 +85,12 @@ Each source below is independent and off by default. Use [the environment exampl
 - [Clarity export](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api) allows ten requests per project per day across all consumers. The main token activates the total. Six additional switches can bring this to seven requests per site daily. Use a single site per project. Each dimension runs at most once per UTC day under normal scheduling. Compare rolling windows using capture time. No backfill, recordings or heatmap files. The API has a 1,000-row limit without pagination. A supported group reaching that cap fails the import. Smaller groups can still be incomplete.
 
 All new streams require live staging checks. Compare provider UI totals, dates, currency, timezones and a known row before using the data for decisions.
+
+## Automatic access tokens
+
+Version 0.12.3 supports optional server-side renewal. The CLI configuration check only inspects the presence of variables. Network requests happen during an actual import. A nonempty direct TOKEN always takes priority. Clear that variable when using renewal. Keep credentials outside Git, the web root and the Docker demo.
+
+- For GA4, GSC and GOOGLEADS set CLIENT_ID, CLIENT_SECRET and REFRESH_TOKEN separately under each provider prefix and site suffix in [collection.env.example](collection.env.example). Obtain an offline grant with the appropriate read permissions through [Google OAuth](https://developers.google.com/identity/protocols/oauth2/web-server#offline). Keep the property or account ID and any required developer token. Revoked grants require new authorization.
+- For eligible Shopify apps installed on stores owned by the same organization, supply SHOPLOCAL_SHOPIFY_HOST_1, SHOPLOCAL_SHOPIFY_CLIENT_ID_1 and SHOPLOCAL_SHOPIFY_CLIENT_SECRET_1. Review [Shopify client credentials eligibility](https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/client-credentials-grant). Other installations still require an externally managed access token.
+
+The in-process cache separates site, provider, endpoint and grant. It expires one minute early and disappears when the process exits. No token database or browser authorization flow is included. Meta and Clarity still need external credential management.

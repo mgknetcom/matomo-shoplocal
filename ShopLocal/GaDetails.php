@@ -20,7 +20,7 @@ final class GaDetails
         [$dims,$metrics] = self::REPORTS[$source];
         if (!$fetch) {
             $id = Reports::config($site, 'ga4', 'ID');
-            $token = Reports::config($site, 'ga4', 'TOKEN');
+            $token = AccessToken::get($site, 'ga4');
             if (!ctype_digit($id) || $token === '') {
                 throw new \InvalidArgumentException('Missing GA4 configuration');
             }

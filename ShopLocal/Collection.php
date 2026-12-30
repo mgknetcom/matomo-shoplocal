@@ -63,6 +63,9 @@ final class Collection
             'googleads' => ['ID','TOKEN','DEVELOPER_TOKEN'],
             default => ['ID','TOKEN'],
         };
+        if (in_array('TOKEN', $keys, true)) {
+            $keys = [...array_diff($keys, ['TOKEN']), ...AccessToken::keys($site, $prefix)];
+        }
         $missing = [];
         foreach ($keys as $key) {
             if (Reports::config($site, $prefix, $key) === '') {

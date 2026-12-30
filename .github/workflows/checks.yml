@@ -14,3 +14,4 @@ jobs:
       - run: composer lint
       - run: bash start.sh
       - run: bash smoke.sh
+      - run: bash lab.sh start && bash lab.sh run && bash lab.sh check
