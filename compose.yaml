@@ -1,3 +1,4 @@
+x-matomo-image: &matomo-image matomo:6.0.1-apache@sha256:f1ce5d6f3462d2f3e62839ebfa9653134c36772111bd3ff7cdd57ed7b17ab051
 services:
   db:
     image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
@@ -7,40 +8,59 @@ services:
       MARIADB_USER: pilot
       MARIADB_PASSWORD: ${DB_PASSWORD:?}
     volumes: [data:/var/lib/mysql]
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 3s
       retries: 30
   app:
-    image: matomo:6.0.1-apache@sha256:f1ce5d6f3462d2f3e62839ebfa9653134c36772111bd3ff7cdd57ed7b17ab051
+    image: *matomo-image
     depends_on:
       db:
         condition: service_healthy
     ports: ["127.0.0.1:${SHOPLOCAL_LAB_PORT:-18766}:80"]
     volumes: [web:/var/www/html]
-    environment:
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1/"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    environment: &matomo-db
       MATOMO_DATABASE_HOST: db
       MATOMO_DATABASE_USERNAME: pilot
       MATOMO_DATABASE_PASSWORD: ${DB_PASSWORD:?}
       MATOMO_DATABASE_DBNAME: matomo
+  provision:
+    image: *matomo-image
+    depends_on:
+      app:
+        condition: service_healthy
+    network_mode: service:app
+    volumes:
+      - web:/var/www/html
+      - ./lab:/lab:ro
+      - ./ShopLocal:/plugin:ro
+      - ./MatomoHide:/hide-premium:ro
+    environment:
+      <<: *matomo-db
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      SHOPLOCAL_LAB_PORT: ${SHOPLOCAL_LAB_PORT:-18766}
+    entrypoint: ["/bin/sh", "/lab/provision.sh"]
   collector:
     profiles: [synthetic]
-    image: matomo:6.0.1-apache@sha256:f1ce5d6f3462d2f3e62839ebfa9653134c36772111bd3ff7cdd57ed7b17ab051
+    image: *matomo-image
     depends_on:
-      db:
-        condition: service_healthy
+      provision:
+        condition: service_completed_successfully
     user: www-data
     working_dir: /var/www/html
     volumes:
       - web:/var/www/html
       - ./lab:/lab:ro
       - ./tests:/fixtures:ro
-      - ./ShopLocal:/plugin:ro
-    environment:
-      MATOMO_DATABASE_HOST: db
-      MATOMO_DATABASE_USERNAME: pilot
-      MATOMO_DATABASE_PASSWORD: ${DB_PASSWORD:?}
-      MATOMO_DATABASE_DBNAME: matomo
+    environment: *matomo-db
     entrypoint: ["/bin/sh", "/lab/worker.sh"]
     restart: unless-stopped
     healthcheck:

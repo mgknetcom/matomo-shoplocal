@@ -15,7 +15,11 @@ class Sources extends \Piwik\Widget\Widget
 {
     public static function configure(WidgetConfig $config)
     {
-        $config->setCategoryId('General_Ecommerce');
+        $site = Request::fromRequest()->getIntegerParameter('idSite', 0);
+        $config->setIsEnabled($site > 0 && Piwik::isUserHasAdminAccess($site));
+        $config->setCategoryId('ShopLocal_Reports');
+        $config->setSubcategoryId('ShopLocal_Sources');
+        $config->setIsWide();
         $config->setName('ShopLocal_Sources');
     }
 

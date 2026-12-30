@@ -12,6 +12,5 @@ jobs:
           persist-credentials: false
       - run: composer install --no-interaction --prefer-dist
       - run: composer lint
-      - run: bash start.sh
-      - run: bash smoke.sh
+      - run: bash start.sh --test
       - run: bash lab.sh start && bash lab.sh run && bash lab.sh check

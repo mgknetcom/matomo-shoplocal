@@ -1,11 +1,13 @@
 #!/bin/bash
 set -eu
+cd "$(dirname "$0")"
 if ! test -f .env; then
-    (umask 077; printf 'DB_PASSWORD=%s\nADMIN_PASSWORD=Aa9%s\n' "$(openssl rand -hex 20)" "$(openssl rand -hex 18)" > .env)
+    db_password=$(openssl rand -hex 20)
+    admin_password=$(openssl rand -hex 18)
+    (umask 077; set -C; printf 'DB_PASSWORD=%s\nADMIN_PASSWORD=Aa9%s\n' "$db_password" "$admin_password" > .env)
 fi
-docker compose up -d --wait
-if ! docker compose exec -T app test -s config/config.ini.php; then
-    curl -fsSL --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:${SHOPLOCAL_LAB_PORT:-18766}/ >/dev/null
-    bash install.sh
+docker compose up -d --wait --wait-timeout 120 db app
+docker compose up --no-deps --force-recreate --exit-code-from provision provision
+if [ "${1:-}" = --test ]; then
+    bash smoke.sh
 fi
-bash deploy-pilot.sh

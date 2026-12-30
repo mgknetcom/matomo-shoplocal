@@ -1,5 +1,10 @@
 #!/bin/bash
 set -eu
+cd "$(dirname "$0")"
+if docker compose exec -T app test -f config/.shoplocal-synthetic; then
+    echo 'Run smoke tests against the separate smoke instance.' >&2
+    exit 1
+fi
 # Synthetic development site only.
 import_rows() {
     docker compose exec -T --user www-data app php console shoplocal:import 1
@@ -13,6 +18,7 @@ if echo '[["2026-12-14","X","EUR",1,999],["2026-02-30","Y","EUR",2,123]]' | impo
 fi
 echo '{"day":"2026-12-15","status":"complete","rows":[["2026-12-15","X","EUR",1,500]]}' | import_rows
 echo '{"day":"2026-12-15","status":"complete","rows":[]}' | import_rows
+echo '[["2026-12-16","X","EUR",2,8150]]' | import_rows
 echo '{"day":"2026-12-16","status":"failed","rows":[]}' | import_rows
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/clarity.php
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/shopify.php
@@ -60,7 +66,9 @@ done
 for pass in 1 2; do
     docker compose exec -T --user www-data app php console shoplocal:customers 1 < tests/customers.csv
 done
-python3 check_widget.py
+"${PYTHON:-python3}" check_widget.py
+docker compose exec -T --user www-data app php -d display_errors=1 < tests/site-access.php
+docker compose exec -T --user www-data app php -d display_errors=1 < tests/premium-sections.php
 for source in meta googleads; do
     if docker compose exec -T --user www-data app php console shoplocal:report 1 "$source" 2024-01-09 < "tests/$source.json" >/dev/null 2>&1; then
         echo 'Accepted a mismatched advertising date' >&2
@@ -76,13 +84,15 @@ if docker compose exec -T --user www-data app php console shoplocal:shopify 1 20
     echo 'Populated sales date incorrectly cleared'
     exit 1
 fi
-docker compose exec -T --user www-data app php console scheduled-tasks:run 'Piwik\Plugins\ShopLocal\Tasks.refreshAlerts'
+for task in syncCatalog syncObservations syncClarity syncShopify syncReports syncFiles refreshAlerts; do
+    docker compose exec -T --user www-data app php console scheduled-tasks:run "Piwik\Plugins\ShopLocal\Tasks.$task"
+done
 docker compose exec -T --user www-data app php console shoplocal:collect 1
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/collection.php
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/observations.php
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/ga-details.php
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/details.php
-python3 - <<'PY' | docker compose exec -T --user www-data app php -d display_errors=1 -r "$(tail -n +2 tests/local-feed.php)"
+"${PYTHON:-python3}" - <<'PY' | docker compose exec -T --user www-data app php -d display_errors=1 -r "$(tail -n +2 tests/local-feed.php)"
 import json, pathlib
 data={name:pathlib.Path('tests/'+name+('.json' if name=='journey' else '.csv')).read_text() for name in ['journey','inventory','customers','costs']}
 data['inventory']='\n'.join(line for line in data['inventory'].splitlines() if line.startswith(('day,','2024-01-08,')))+'\n'

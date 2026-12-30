@@ -5,5 +5,5 @@
   "repositories": [{"type":"vcs","url":"https://github.com/matomo-org/matomo-coding-standards.git"}],
   "require-dev": {"matomo-org/matomo-coding-standards":"dev-master"},
   "config": {"allow-plugins":{"dealerdirect/phpcodesniffer-composer-installer":true}},
-  "scripts": {"lint":"phpcs --standard=Matomo ShopLocal"}
+  "scripts": {"lint":"phpcs --standard=Matomo ShopLocal MatomoHide"}
 }

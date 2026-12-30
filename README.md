@@ -4,15 +4,21 @@ A self-hosted ecommerce reporting plugin for Matomo On-Premise. Import daily sal
 
 **0.12.3 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.12.3) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
+[Start here: open your first report, find the settings and understand the demo](docs/README.md)
+
 ## Automatic Docker lab
 
-From a trusted checkout run the following command with Docker Compose v2, Bash, curl, OpenSSL, Python 3, zip and unzip installed.
+The lab also installs [MatomoHide](MatomoHide/README.md), a separate Matomo plugin for hiding paid-feature previews. Build its own ZIP with `bash package.sh MatomoHide`.
+
+From a trusted checkout run the following command with Docker Compose v2, Bash and OpenSSL. On Windows, use Git Bash with Docker Desktop running. If the checkout predates the line-ending rules, refresh the shell scripts and CSV fixtures with LF line endings.
 
 ```sh
 bash lab.sh start
 ```
 
-This provisions a separate shoplocal-synthetic Compose project with persistent MariaDB and Matomo volumes. It installs and activates the local ShopLocal build. The collector restores missing plugin files at startup and checks activation each hour. Re-run the start command after pulling changes. Open [local Matomo](http://127.0.0.1:18767/) as owner using ADMIN_PASSWORD from the generated private .env. Open [Sources](http://127.0.0.1:18767/index.php?module=ShopLocal&action=sources&idSite=1&period=day&date=yesterday). The standard smoke database on port 18766 is separate.
+This provisions a separate `shoplocal-synthetic` Compose project with persistent MariaDB and Matomo volumes. After the database and web server are healthy, the one-time `provision` service installs Matomo on fresh volumes, copies ShopLocal from the checkout, applies migrations and activates the plugin. The collector starts after provisioning succeeds. Re-run the start command after pulling changes or to restore missing plugin files. MariaDB, Matomo and the collector restart when Docker restarts, unless they were explicitly stopped.
+
+Open [local Matomo](http://127.0.0.1:18767/) with username `admin` and password `admin`. This public superuser login belongs to the loopback-only synthetic demo. Its Matomo configuration relaxes username and password checks to allow this fixture. Open [Sources](http://127.0.0.1:18767/index.php?module=CoreHome&action=index&idSite=1&period=day&date=yesterday#?idSite=1&period=day&date=yesterday&group=ShopLocal_Menu&category=ShopLocal_Reports&subcategory=ShopLocal_Sources). The smoke database on port 18766 is separate.
 
 The collector runs immediately and hourly using synthetic inputs only. It invokes import code directly and records synthetic statuses. Sales and local files use yesterday in the site timezone. Calendar reports use UTC minus four days. Catalog and rolling snapshots use the capture date. Replays replace matching snapshots. No external account, actual scheduler credentials or live provider access are tested. Do not mount real credentials, production volumes or personal data in this project.
 
@@ -98,14 +104,13 @@ Meta Ads and Google Ads daily totals are available in the acquisition preview. T
 
 ## Run an isolated demo
 
-Requires Docker Compose v2 with wait support, Bash, curl with retry-all-errors support, OpenSSL, Python 3, zip and unzip. Use a fresh clone and an unused local port 18766. The scripts provision a disposable Matomo instance and run pending migrations automatically. Never point them at production.
+Requires Docker Compose v2 with wait support, Bash and OpenSSL. The smoke tests also need Python 3. If its command is `python`, use `PYTHON=python bash start.sh --test`. Use a trusted checkout and an unused local port 18766. The scripts provision a disposable Matomo instance and run pending migrations automatically. Never point them at production.
 
 ~~~sh
-bash start.sh
-bash smoke.sh
+bash start.sh --test
 ~~~
 
-Open [local Matomo](http://127.0.0.1:18766/) as owner using ADMIN_PASSWORD from the generated local .env. Open the [sales widget](http://127.0.0.1:18766/index.php?module=ShopLocal&action=daily&idSite=1&period=day&date=2026-12-14) or [import status](http://127.0.0.1:18766/index.php?module=ShopLocal&action=sources&idSite=1&period=day&date=2026-12-14). Run docker compose stop to stop the demo while retaining its volumes. Run bash package.sh to build a ZIP under dist/.
+Use `bash start.sh` for provisioning alone or `bash smoke.sh` to rerun the synthetic checks against the running smoke instance. Open [local Matomo](http://127.0.0.1:18766/) as `owner` using `ADMIN_PASSWORD` from `.env`. Open the [sales widget](http://127.0.0.1:18766/index.php?module=CoreHome&action=index&idSite=1&period=day&date=2026-12-14#?idSite=1&period=day&date=2026-12-14&group=ShopLocal_Menu&category=ShopLocal_Reports&subcategory=ShopLocal_Daily) or [import status](http://127.0.0.1:18766/index.php?module=CoreHome&action=index&idSite=1&period=day&date=2026-12-14#?idSite=1&period=day&date=2026-12-14&group=ShopLocal_Menu&category=ShopLocal_Reports&subcategory=ShopLocal_Sources). Run `docker compose stop` to stop the smoke instance while retaining its volumes. Run `bash package.sh` with Python 3, zip and unzip installed to build a ZIP under `dist/`.
 
 ## License
 

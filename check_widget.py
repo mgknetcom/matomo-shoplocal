@@ -3,7 +3,8 @@ from urllib.parse import urlencode
 from urllib.error import HTTPError
 from pathlib import Path
 import re
-url='http://127.0.0.1:18766/index.php'
+from os import environ
+url='http://127.0.0.1:'+environ.get('SHOPLOCAL_LAB_PORT', '18766')+'/index.php'
 client=build_opener(HTTPCookieProcessor())
 def widget(action='daily',query='period=day&date=2026-12-14'):
     try:
@@ -34,6 +35,9 @@ report=widget('exportCsv','period=range&date=2026-12-14,2026-12-17&product=X')
 assert '2026-12-14,partial,X,EUR,1,2200' in report
 assert '2026-12-15,complete,X,,0,0' in report
 assert '2026-12-16,failed,X,,,' in report
+failed_day=widget('daily','period=day&date=2026-12-16&product=X')
+assert '<td>failed</td><td>X</td><td></td><td></td><td></td>' in failed_day
+assert '8150' not in report and '<td>8150</td>' not in failed_day
 assert '2026-12-17,missing,X,,,' in report
 assert '2200' not in widget('exportCsv','period=day&date=2026-12-14&product=Y')
 assert 'General_' not in page and 'ShopLocal_' not in page

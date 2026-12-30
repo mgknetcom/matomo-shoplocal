@@ -10,7 +10,8 @@ Checked items describe code and synthetic checks. **No production store or provi
 
 - [x] Add an [isolated Docker lab](README.md#automatic-docker-lab) with automatic plugin installation, activation, hourly synthetic imports and replay checks. Verify restart and missing plugin restoration locally.
 - [x] Implement optional Google token refresh and eligible Shopify client credential exchange. Test with synthetic responses and invalid hosts.
-- [ ] Verify authorized accounts, quota behavior and actual scheduled tasks separately. The lab generates sample data for all 34 sources and does not establish real data coverage.
+- [x] Run all seven registered ShopLocal tasks through the Matomo scheduler command in the credential-free smoke lab.
+- [ ] Verify authorized accounts, quota behavior and unattended scheduling on staging. The lab generates sample data for all 34 sources and does not establish real data coverage.
 
 ## 0.12.2 collection checkpoint
 
@@ -40,6 +41,7 @@ Checked items describe code and synthetic checks. **No production store or provi
 ## P0 — Launch collection first
 
 1. [ ] Install the [release ZIP](https://github.com/mgknetcom/shoplocal/releases) on staging. Follow [installation and rollback](README.md#install-on-a-test-server). Back up the entire database and application files, restore into a separate instance, check site isolation and test both admin and viewer permissions. Use a dedicated store site and its local timezone.
+   - [x] Local rehearsal with synthetic data. Restore the Matomo files and MariaDB dump into an independent Compose project and verify ShopLocal's stored imports. The smoke suite checks that a site admin can export only their own site's sales and a viewer cannot export sales.
 2. [ ] Inventory existing storefront tags, customer consent, order keys, upstream exports and earliest available dates. Confirm whether GA4 event export already exists. Preserve available history before providers expire it. Avoid adding duplicate page, cart or purchase tags.
 3. [ ] Set up a reliable server-side Matomo scheduler with PHP cURL, a trusted CA store, accurate clock and the same environment as the manual check. Provision only read access. Use [collection.env.example](collection.env.example) as a list of variable names. Supply values through the scheduler secret manager, outside Git, the web root and the plugin. Change suffix 1 to the actual numeric site ID. The example is not loaded automatically. Never paste secrets into issues or test fixtures.
 4. [ ] Enable the Shopify catalog checkbox first, then orders in Matomo site settings. Both use the same host and token. Enable Clarity by providing its token. Enable remaining sources individually with their ENABLED variable set to 1. Check account identity and quota before enabling backfill. Run the commands below from the Matomo root as the scheduler user.
@@ -97,7 +99,8 @@ All table names use the Matomo prefix followed by shoplocal_. Local data survive
 - [x] GA4, GSC, Meta and Google Ads request UTC minus four days as the provider date label. Set the corresponding BACKFILL variable up to 90 to request at most three additional missing dates per run, newest first. Respect different provider calendars. Re-run a specific date with shoplocal:report when corrections arrive.
 - [x] Catalog uses up to 250 pages of 100 variants. Incomplete pages, duplicate variants, empty results or pagination failures preserve the previous snapshot. Identifier strings remain intact.
 - [ ] Add persistent job history, per-page checkpoints, quota-aware retry with jitter, token renewal, a dead-letter queue and late correction tracking. A failed date currently stops that source for this run. Repeated failures can block older backfills. Clarity only attempts once per UTC day even on failure. The [provider](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api) offers a limited rolling lookback, not arbitrary archive recovery.
-- [ ] Add stale-source alerts, missed-scheduler detection, inventory count anomaly checks, per-field coverage and source-specific row counts. Confirm a failed import never presents zero sales.
+- [ ] Add stale-source alerts, missed-scheduler detection, inventory count anomaly checks, per-field coverage and source-specific row counts.
+- [x] Verify that marking a previously populated sales date failed leaves order and sales cells blank in the daily widget and CSV export.
 - [ ] Automate retention, erasure and orphan cleanup including backups. Verify credential rotation, privacy opt-out, multi-store and restricted-role isolation. Measure growth and document recovery time.
 
 ## Evidence required before relying on the data

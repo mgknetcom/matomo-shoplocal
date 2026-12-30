@@ -1,5 +1,7 @@
 {
     "ShopLocal": {
+        "Menu": "ShopLocal",
+        "Reports": "Shop reports",
         "Daily": "ShopLocal — product sales",
         "Batches": "Latest successful observations by observation or provider date",
         "Stale": "Last success over 48 hours ago",
