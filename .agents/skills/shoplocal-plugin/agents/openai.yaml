@@ -1,0 +1,4 @@
+interface:
+  display_name: "ShopLocal Plugin"
+  short_description: "Develop and verify the ShopLocal Matomo plugin"
+  default_prompt: "Use $shoplocal-plugin to implement and test a ShopLocal change."

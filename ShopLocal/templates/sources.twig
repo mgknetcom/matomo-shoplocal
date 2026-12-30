@@ -1,0 +1,8 @@
+{% if summary.snapshots %}
+    <p>{{ 'ShopLocal_Summary'|translate(summary.snapshots,summary.days) }}</p>
+    <p>{{ 'ShopLocal_Latest'|translate }}: {{ summary.latest }}<br>
+    {{ 'ShopLocal_Write'|translate }}: {{ summary.refreshed ?? 'General_Unknown'|translate }}</p>
+    <p>{{ 'ShopLocal_Counts'|translate }}</p>
+{% else %}
+    <p>{{ 'ShopLocal_NoSales'|translate }}</p>
+{% endif %}

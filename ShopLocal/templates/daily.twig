@@ -1,0 +1,11 @@
+<form method="get" action="index.php" target="_blank">
+    {% for name, value in params %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <label>{{ 'ShopLocal_Product'|translate }} <input name="product" value="{{ product }}"></label>
+    <button type="submit">{{ 'ShopLocal_Filter'|translate }}</button>
+    <a href="index.php?{{ csv }}">{{ 'ShopLocal_Export'|translate }}</a>
+</form>
+<p>{{ 'ShopLocal_Warning'|translate }}</p>
+<table class="dataTable">
+    <thead><tr>{% for key in ['General_Date','ShopLocal_Coverage','ShopLocal_Product','ShopLocal_Currency','ShopLocal_Orders','ShopLocal_Net'] %}<th>{{ key|translate }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>

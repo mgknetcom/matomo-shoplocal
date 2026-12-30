@@ -2,13 +2,13 @@
 
 A self-hosted ecommerce reporting plugin for Matomo On-Premise. Import daily sales snapshots on your own server and view them in Matomo without a new storefront tracker.
 
-**0.3.0 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.3.0) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+**0.4.0 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.4.0) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
-Two dashboard widgets show the latest 30 product rows and import status for the current site. Both use Matomo view permissions. The status includes the latest sales date, last write time in UTC and number of distinct dates. Neither widget applies the dashboard date filter yet.
+Site administrators can filter product sales by Matomo period and product ID, export CSV and inspect import status. The report supports up to 366 days and 10,000 stored rows. Site viewers can read the latest 30 Clarity snapshots. The Clarity history and sales import status are independent of the dashboard period.
 
 ## Install on a test server
 
-Tested with Matomo 6.0.1 and MariaDB 11.4.14. Back up the database and application files before installing or upgrading. Use a staging instance with synthetic data. Anyone with view access to the site can see its imported sales.
+Tested with Matomo 6.0.1 and MariaDB 11.4.14. Back up the database and application files before installing or upgrading. Use a staging instance with synthetic data. Upgrading from 0.3 restricts sales and CSV access to site administrators.
 
 1. Download the release ZIP and verify its SHA-256 checksum. Extract the ShopLocal directory into the Matomo plugins directory. Keep config files and credentials outside the plugin.
 2. From the Matomo root, run the commands below as the web server user. Review any pending updates before applying them. The update command also handles other pending Matomo changes.
@@ -31,7 +31,23 @@ Each row contains date in the shop timezone, product ID as a string, three-lette
 
 The plugin validates the batch before writing. Reimporting a site/date/product/currency key replaces its values. The last submitted value wins, even for an older export. Omitted rows remain stored. A missing row does not establish zero sales. Data stays in the prefixed shoplocal_daily table. Plan retention and deletion separately.
 
-There are no live Shopify, Clarity or advertising connectors in this preview. The plugin makes no external API calls. The development stack needs network access to download images. Matomo itself has independent network settings.
+## Coverage and corrections
+
+The array format above marks affected dates partial. Older rows without a ledger are also partial. To certify a complete date, send an object containing **every product and currency for that site and day**. This atomically replaces the whole day. An empty complete list withdraws all previous rows for the day and reports zero. Never use a filtered extract as a complete day.
+
+~~~json
+{"day":"2026-12-14","status":"complete","rows":[["2026-12-14","X","EUR",1,2200]]}
+~~~
+
+For partial, failed or missing status declarations send an empty rows list. Failed and missing dates hide previous values. Partial dates may show older amounts. Product identifiers starting with a hyphen receive an apostrophe in CSV.
+
+## Optional Microsoft Clarity
+
+The daily Matomo task reads SHOPLOCAL_CLARITY_TOKEN_1 for site 1 from the scheduler process environment. Replace the numeric suffix per site. Supply tokens through your scheduler secret manager. Leave unset to disable requests. The demo does not forward tokens. Ensure the Matomo scheduler runs regularly in the configured environment with PHP cURL enabled.
+
+One request per configured site per UTC day reads the unsegmented Traffic totalSessionCount from the [Clarity API](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api). Use one site per project and account for other clients sharing quotas. The window ends at local request time in UTC and covers the previous 24 hours. Never sum overlapping windows. A pending attempt blocks retries until the next UTC day. Errors and possible truncation are stored without a count. Raw responses, URLs, tokens and recordings are excluded from the history. Offline tests use synthetic responses. A live project comparison is still pending.
+
+Shopify and advertising connectors are planned. The development stack needs network access to download images. Matomo itself has independent network settings.
 
 ## Run an isolated demo
 
@@ -42,7 +58,7 @@ bash start.sh
 bash smoke.sh
 ~~~
 
-Open [local Matomo](http://127.0.0.1:18766/) as owner using ADMIN_PASSWORD from the generated local .env. Open the [sales widget](http://127.0.0.1:18766/index.php?module=ShopLocal&action=daily&idSite=1&period=day&date=today) or [import status](http://127.0.0.1:18766/index.php?module=ShopLocal&action=sources&idSite=1&period=day&date=today). Run docker compose stop to stop the demo while retaining its volumes. Run bash package.sh to build a ZIP under dist/.
+Open [local Matomo](http://127.0.0.1:18766/) as owner using ADMIN_PASSWORD from the generated local .env. Open the [sales widget](http://127.0.0.1:18766/index.php?module=ShopLocal&action=daily&idSite=1&period=day&date=2026-12-14) or [import status](http://127.0.0.1:18766/index.php?module=ShopLocal&action=sources&idSite=1&period=day&date=2026-12-14). Run docker compose stop to stop the demo while retaining its volumes. Run bash package.sh to build a ZIP under dist/.
 
 ## License
 

@@ -1,4 +1,5 @@
 <?php
+
 namespace Piwik\Plugins\ShopLocal\Widgets;
 
 use Piwik\Db;
@@ -12,25 +13,16 @@ class Sources extends \Piwik\Widget\Widget
     public static function configure(WidgetConfig $config)
     {
         $config->setCategoryId('General_Ecommerce');
-        $config->setName('ShopLocal — import status');
+        $config->setName('ShopLocal_Sources');
     }
 
     public function render()
     {
         $site = Request::fromRequest()->getIntegerParameter('idSite');
-        Piwik::checkUserHasViewAccess($site);
+        Piwik::checkUserHasAdminAccess($site);
         $row = Db::fetchRow('SELECT COUNT(*) AS snapshots, COUNT(DISTINCT day) AS days,
-            MAX(day) AS latest, MAX(imported_at) AS refreshed FROM '.ShopLocal::table().
+            MAX(day) AS latest, MAX(imported_at) AS refreshed FROM ' . ShopLocal::table() .
             ' WHERE idsite=?', [$site]);
-        if (!$row['snapshots']) {
-            return '<p>No local snapshots yet. Import daily rows with shoplocal:import.</p>';
-        }
-        return sprintf(
-            '<h3>Local JSON import</h3><p>%d snapshots across %d distinct dates.</p>
-            <p>Latest sales date: %s<br>Last write (UTC): %s</p>
-            <p>Snapshot counts do not establish complete daily coverage.</p>',
-            $row['snapshots'], $row['days'], htmlspecialchars($row['latest']),
-            htmlspecialchars($row['refreshed'] ?? 'Unknown')
-        );
+        return $this->renderTemplate('sources', ['summary' => $row]);
     }
 }

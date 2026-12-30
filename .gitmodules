@@ -1,0 +1,3 @@
+[submodule "tools/matomo-agent-skills"]
+	path = tools/matomo-agent-skills
+	url = https://github.com/matomo-org/matomo-agent-skills.git

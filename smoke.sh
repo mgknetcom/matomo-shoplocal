@@ -11,4 +11,8 @@ if echo '[["2026-12-14","X","EUR",1,999],["2026-02-30","Y","EUR",2,123]]' | impo
     echo 'Invalid batch accepted' >&2
     exit 1
 fi
+echo '{"day":"2026-12-15","status":"complete","rows":[["2026-12-15","X","EUR",1,500]]}' | import_rows
+echo '{"day":"2026-12-15","status":"complete","rows":[]}' | import_rows
+echo '{"day":"2026-12-16","status":"failed","rows":[]}' | import_rows
 python3 check_widget.py
+docker compose exec -T --user www-data app php -d display_errors=1 < tests/clarity.php

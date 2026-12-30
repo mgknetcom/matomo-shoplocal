@@ -12,9 +12,9 @@ Give a shop owner one local Matomo interface for traffic, sales, marketing, prof
 
 ## 0.4 — Coverage and Clarity
 
-- Add per-site source settings, restricted financial access, product and period filters, CSV export and a daily coverage ledger. Treat complete, missing, partial and failed days separately. Support corrections and explicit withdrawals.
-- Schedule the [Clarity dashboard export](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api) through Matomo tasks. Keep secrets outside the ZIP. Record the UTC window, dimensions, metric and result status. Respect provider quotas, flag possible truncation and never sum overlapping windows.
-- Compare a local metric to the same source interval, disconnect the network and confirm history remains usable. A recording link is not an offline replay. Do not promise full session or interactive heatmap archival.
+- [x] Add per-site scheduler settings, restricted financial access, product and period filters, CSV export and a daily coverage ledger. Treat complete, missing, partial and failed days separately. Support corrections and explicit withdrawals.
+- [x] Schedule the [Clarity dashboard export](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api) through Matomo tasks. Keep secrets outside the ZIP. Record the UTC window, fixed unsegmented Traffic count and result status. Respect provider quotas, flag possible truncation and never sum overlapping windows.
+- [ ] Compare a local metric to the same source interval, disconnect the network and confirm history remains usable. A recording link is not an offline replay. Do not promise full session or interactive heatmap archival.
 
 ## 0.5 — Shopify as the sales authority
 

@@ -1,7 +1,16 @@
 {
-  "name": "ShopLocal",
-  "description": "Local shop reports from verified daily snapshots.",
-  "license": "GPL v3+",
-  "version": "0.3.0",
-  "require": {"matomo": ">=6.0.1,<7.0.0"}
+    "name": "ShopLocal",
+    "description": "Report local ecommerce sales, daily coverage and optional Microsoft Clarity traffic snapshots.",
+    "license": "GPL-3.0+",
+    "version": "0.4.0",
+    "require": {
+        "matomo": ">=6.0.1,<7.0.0"
+    },
+    "authors": [
+        {
+            "name": "ShopLocal contributors",
+            "homepage": "https://github.com/mgknetcom/shoplocal"
+        }
+    ],
+    "homepage": "https://github.com/mgknetcom/shoplocal"
 }

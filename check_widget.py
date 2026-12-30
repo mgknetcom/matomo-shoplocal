@@ -5,13 +5,14 @@ from pathlib import Path
 import re
 url='http://127.0.0.1:18766/index.php'
 client=build_opener(HTTPCookieProcessor())
-def widget(action='daily'):
+def widget(action='daily',query='period=day&date=2026-12-14'):
     try:
-        return client.open(url+'?module=ShopLocal&action='+action+'&idSite=1&period=day&date=today').read().decode()
+        return client.open(url+'?module=ShopLocal&action='+action+'&idSite=1&'+query).read().decode()
     except HTTPError as e:
         return e.read().decode()
 assert '<td>2200</td>' not in widget()
 assert 'Last write (UTC)' not in widget('sources')
+assert '2200' not in widget('exportCsv')
 page=client.open(url+'?module=Login').read().decode()
 nonce=re.search('id="login_form_nonce" value="([^"]+)',page)[1]
 password=dict(line.split('=',1) for line in Path('.env').read_text().splitlines() if '=' in line)['ADMIN_PASSWORD']
@@ -21,3 +22,12 @@ page=widget()
 assert '<td>2200</td>' in page, re.sub('<[^>]*>','',page).strip()[:100]
 print('OK: anonymous hidden, owner sees 2200')
 assert 'Last write (UTC)' in widget('sources')
+report=widget('exportCsv','period=range&date=2026-12-14,2026-12-17&product=X')
+assert '2026-12-14,partial,X,EUR,1,2200' in report
+assert '2026-12-15,complete,X,,0,0' in report
+assert '2026-12-16,failed,X,,,' in report
+assert '2026-12-17,missing,X,,,' in report
+assert '2200' not in widget('exportCsv','period=day&date=2026-12-14&product=Y')
+assert 'General_' not in page and 'ShopLocal_' not in page
+assert 'Clarity' in widget('clarityHistory') or 'rolling windows' in widget('clarityHistory')
+print('OK: date, product, CSV, withdrawals and daily coverage')

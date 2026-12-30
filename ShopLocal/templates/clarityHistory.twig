@@ -1,0 +1,9 @@
+{% if history %}
+    <p>{{ 'ShopLocal_Rolling'|translate }}</p>
+    <table class="dataTable">
+        <thead><tr>{% for key in ['ShopLocal_From','ShopLocal_To','ShopLocal_Status','ShopLocal_Sessions'] %}<th>{{ key|translate }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in history %}<tr>{% for value in row %}<td>{{ value ?? 'General_Unknown'|translate }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+{% else %}
+    <p>{{ 'ShopLocal_Empty'|translate }}</p>
+{% endif %}

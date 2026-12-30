@@ -1,0 +1,26 @@
+{
+    "ShopLocal": {
+        "Daily": "ShopLocal — product sales",
+        "Sources": "ShopLocal — import status",
+        "ClarityHistory": "ShopLocal — Clarity history",
+        "Product": "Product ID",
+        "Filter": "Filter in new tab",
+        "Export": "Export CSV",
+        "Warning": "Blank amounts indicate unknown sales. Partial amounts may change.",
+        "Coverage": "Coverage",
+        "Currency": "Currency",
+        "Orders": "Orders",
+        "Status": "Status",
+        "Net": "Net (minor units)",
+        "NoSales": "No local snapshots yet. Import daily rows with shoplocal:import.",
+        "Summary": "%1$s snapshots across %2$s distinct dates.",
+        "Latest": "Latest sales date",
+        "Write": "Last write (UTC)",
+        "Counts": "Snapshot counts do not establish complete daily coverage.",
+        "Rolling": "Latest 30 rolling windows. Do not add overlapping intervals.",
+        "From": "From UTC",
+        "To": "To UTC",
+        "Sessions": "Sessions",
+        "Empty": "No local Clarity snapshots for this site."
+    }
+}
