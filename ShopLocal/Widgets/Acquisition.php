@@ -6,12 +6,14 @@ use Piwik\Db;
 use Piwik\Piwik;
 use Piwik\Request;
 use Piwik\Plugins\ShopLocal\Reports;
+use Piwik\Plugins\ShopLocal\Sales;
 use Piwik\Widget\WidgetConfig;
 
 class Acquisition extends \Piwik\Widget\Widget
 {
     public static function configure(WidgetConfig $config)
     {
+        $config->setIsEnabled(Sales::isVisible());
         $config->setCategoryId('General_Visitors');
         $config->setName('ShopLocal_Acquisition');
     }

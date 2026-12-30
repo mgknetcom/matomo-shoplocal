@@ -10,6 +10,13 @@ use Piwik\Site;
 
 final class Sales
 {
+    /** Hides sales widgets from users who are not admins of the requested site. */
+    public static function isVisible(): bool
+    {
+        $site = Request::fromRequest()->getIntegerParameter('idSite', 0);
+        return $site > 0 && Piwik::isUserHasAdminAccess($site);
+    }
+
     public static function period(): array
     {
         $request = Request::fromRequest();

@@ -11,6 +11,7 @@ class Outlook extends \Piwik\Widget\Widget
 {
     public static function configure(WidgetConfig $config)
     {
+        $config->setIsEnabled(Sales::isVisible());
         $config->setCategoryId('General_Ecommerce');
         $config->setName('ShopLocal_Outlook');
     }
