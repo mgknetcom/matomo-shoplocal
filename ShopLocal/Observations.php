@@ -243,6 +243,11 @@ GRAPHQL,
         if (!$rows && !$recent) {
             throw new \RuntimeException('Empty catalog not applied');
         }
+        return self::replaceBatch($site, $source, $day, $stamp, $rows);
+    }
+
+    public static function replaceBatch(int $site, string $source, string $day, string $stamp, array $rows): int
+    {
         Db::query('START TRANSACTION');
         try {
             Db::query(

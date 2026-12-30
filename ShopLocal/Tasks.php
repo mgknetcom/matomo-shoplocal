@@ -52,7 +52,7 @@ class Tasks extends \Piwik\Plugin\Tasks
 
     public function syncReports()
     {
-        $this->runSources(Reports::SOURCES);
+        $this->runSources([...Reports::SOURCES, ...GaDetails::SOURCES]);
     }
 
     public function refreshAlerts()

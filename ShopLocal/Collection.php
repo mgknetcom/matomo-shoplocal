@@ -8,7 +8,8 @@ use Piwik\Site;
 
 final class Collection
 {
-    public const SOURCES = ['catalog','shopify','clarity','ga4','gsc','googleads','meta', ...Observations::SOURCES];
+    public const SOURCES = ['catalog','shopify','clarity','ga4','gsc','googleads','meta',
+        ...Observations::SOURCES, ...GaDetails::SOURCES];
 
     public static function table(): string
     {
@@ -38,6 +39,9 @@ final class Collection
     public static function config(int $site, string $source): array
     {
         $prefix = in_array($source, ['catalog', ...Observations::SOURCES], true) ? 'shopify' : $source;
+        if (in_array($source, GaDetails::SOURCES, true)) {
+            $prefix = 'ga4';
+        }
         $keys = match ($prefix) {
             'catalog','shopify' => ['HOST','TOKEN'],
             'clarity' => ['TOKEN'],
@@ -113,7 +117,11 @@ final class Collection
             }
         } else {
             foreach (self::reportDays($site, $source) as $day) {
-                Reports::sync($site, $source, $day);
+                if (in_array($source, GaDetails::SOURCES, true)) {
+                    GaDetails::capture($site, $source, $day);
+                } else {
+                    Reports::sync($site, $source, $day);
+                }
             }
         }
         return 'received';
@@ -146,9 +154,10 @@ final class Collection
         $days = [$today->modify('-4 days')->format('Y-m-d')];
         $max = min(90, max(4, (int)Reports::config($site, $source, 'BACKFILL')));
         if ($max > 4) {
+            $detail = in_array($source, GaDetails::SOURCES, true);
             $done = Db::fetchAll(
-                'SELECT day FROM ' . Reports::table() .
-                ' WHERE idsite=? AND source=? AND status="received" AND day>=?',
+                'SELECT day FROM ' . ($detail ? Observations::batches() : Reports::table()) .
+                ' WHERE idsite=? AND source=? AND ' . ($detail ? '' : 'status="received" AND ') . 'day>=?',
                 [$site,$source,$today->modify("-$max days")->format('Y-m-d')]
             );
             $known = array_column($done, 'day');

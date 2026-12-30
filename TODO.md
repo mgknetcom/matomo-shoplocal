@@ -1,10 +1,16 @@
 # ShopLocal collection plan and launch checklist
 
-**Status as of 2026-12-30 · 0.11.0 preview · Matomo On-Premise 6.0.1 and MariaDB 11.4.14**
+**Status as of 2026-12-30 · 0.12.0 preview · Matomo On-Premise 6.0.1 and MariaDB 11.4.14**
 
 Start recording observations that cannot be reconstructed later. Keep the existing analytics and store integrations running while ShopLocal is verified. One dedicated Matomo site per shop, one authoritative writer for each data stream. No mandatory ShopLocal subscription. Hardware, staff time, backups, provider quotas and any optional cloud export costs still count.
 
 Checked items describe code and synthetic checks. **No production store or provider has been connected or reconciled in this project.** Installing the ZIP alone does not collect data. The demo has no provider credentials. Keep this file current when changing a source, release or readiness decision.
+
+## 0.12 collection checkpoint
+
+- [x] Add [GA4 detail reports](PROVIDERS.md#ga4-detail-reports) for 14 scheduled sources in total. Test ordered pagination, fractional key events, repeated runs and incomplete responses with synthetic data.
+- [ ] Verify metric compatibility on a real property, compare three closed dates, check thresholding, item IDs, currency and consent coverage. Confirm scheduled credential renewal.
+- [ ] Next add Search Console breakdowns by query and page. Keep totals separate to measure coverage gaps.
 
 ## 0.11 collection checkpoint
 
@@ -48,7 +54,7 @@ If Matomo already runs scheduled tasks via its archiver, give that process the e
 | P0 Shopify orders | Read-only GraphQL or normalized CSV. Order date, order/line/product/variant IDs, gross, allocated discount, refund and currency. API now captures quantity and currentQuantity. Product summaries count distinct confirmed orders. | Validate line refunds, taxes, edits, deleted products, test orders, cancelled and fully refunded orders. Separate snapshots cover selected checkout and order changes. Transaction fees and a complete event timeline remain open. [Shopify details](SHOPIFY.md). |
 | P0 Microsoft Clarity | One trailing 24-hour attempt per UTC day. Traffic session count and permitted numeric fields from supported single-row groups, including scroll, engagement and click diagnostics when returned. UTC start, end and result stored. | Compare the same rolling interval. Verify actual field names, missing fields and possible truncation. No raw URLs, individual recordings or interactive maps. Do not add overlapping windows. [Export constraints](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api). |
 | P0 Ordered actions | JSON only. Session pseudonym, ordered actions, product/page slug and order reference. Exact duplicate event keys collapse on input. No storefront script is installed. | Highest missing behavioral input. Secure a consented source with sequence, time, session, product, variant and order key. Add channel, device, entry, list, visibility, position, internal search, active time and end confidence. Aggregates cannot recover paths. |
-| P1 GA4 | Daily unsegmented sessions and screen/page views from runReport or JSON. | Validate property timezone and scopes. Add event, channel, device, landing page, item and ecommerce breakdowns. Assess existing raw event export separately. No automatic BigQuery billing. |
+| P1 GA4 | Daily sessions and views plus opt-in item, event, channel and device reports. | Validate property timezone and scopes. Add sanitized landing pages and campaign reporting. Assess existing raw event export separately. No automatic BigQuery billing. |
 | P1 Search Console | Daily final web clicks, impressions, average position and calculated CTR. | Compare Pacific dates. Add paginated query × page, device and country rows with privacy controls. Never assign a search query to an individual order. |
 | P1 Meta and Google Ads | One account per source and site. Daily account ID, currency, spend with six decimals, clicks and impressions. | Match provider dates and currency. Add campaign/ad/creative/product detail, budgets, attributed conversions and explicit attribution windows. Never sum provider conversions as sales. [Source guide](PROVIDERS.md). |
 | P1 Inventory planning | CSV for certified closing stock, price, units sold, lead time and supplier minimum. | Catalog observations stay separate. Define a reliable stock cutoff, returns, incoming stock and stockout rules before deriving replenishment from automatic feeds. |
@@ -93,7 +99,7 @@ All table names use the Matomo prefix followed by shoplocal_. Local data survive
 | 0.8–0.9.2 | Contribution margin, stock, price history, seven-day replenishment, basket pairs, journeys, observed cohorts, 90-day forecasts, overview and local alerts. Several inputs remain manual. |
 | 0.10 | Initial collection preview. Remaining Data Sources Manager work includes secure connect/disconnect, OAuth rotation, UI test/sync controls, schedules, history and retries. |
 | 0.11 | Four optional Shopify streams delivered. Pending nested pagination, redirects, pre-checkout carts, historical order approval and gap recovery. |
-| 0.12 | GA4, Search Console and Clarity breakdowns. Prioritize event preservation and consent tests before any new tracking. |
+| 0.12 | GA4 detail preview delivered. Search Console and Clarity breakdowns remain open. Prioritize event preservation and consent tests before any new tracking. |
 | 0.13 | Marketing attribution, CAC, ROAS, MER, channel profit and budget comparisons with documented denominators. |
 | 0.14 | Journey V2–V5. First-view paths, two-sided branching, reverse purchase analysis, visibility, alternatives and comparable control periods. |
 | 0.15 | Customer and product intelligence. Retention, RFM, CLV validation, ABC/XYZ, bundles, pricing and discount analysis. |

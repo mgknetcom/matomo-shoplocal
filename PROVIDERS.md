@@ -38,3 +38,28 @@ Use the same command with meta or googleads and a provider account total. Offlin
 Enable SHOPLOCAL_META_ENABLED_1 or SHOPLOCAL_GOOGLEADS_ENABLED_1 with value 1 for the same delayed daily refresh. Use an account with read-only privileges. Respect the provider's account-level quotas. API approval and token issuance are external dependencies. No credentials are included.
 
 [Meta Insights](https://developers.facebook.com/docs/marketing-api/insights/) uses v27.0 account totals. [Google Ads Search](https://developers.google.com/google-ads/api/docs/reporting/overview) uses v26 customer reporting. Spend is displayed in currency units to six decimal places, preserving micros without floating-point conversion. Empty, paginated and ambiguous responses fail closed. These reports do not assign purchases to campaigns, combine currencies, or calculate verified ROAS. All Shopify revenue remains unattributed until a reliable association is available.
+
+## GA4 detail reports
+
+Version 0.12 adds three independent daily [Data API reports](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema). Each uses the existing GA4 property ID and read-only access token. Supply a valid token to the scheduler at runtime. Refresh remains external. The totals switch can stay off. Replace site 1 throughout.
+
+| Source | Enable with value 1 | Dimensions | Metrics |
+|---|---|---|---|
+| gaitems | SHOPLOCAL_GAITEMS_ENABLED_1 | Item ID | Units viewed, added to cart, checked out and purchased, item revenue |
+| gatraffic | SHOPLOCAL_GATRAFFIC_ENABLED_1 | Session source, medium, default channel group and device category | Sessions, engaged sessions, key events and ecommerce purchases |
+| gaevents | SHOPLOCAL_GAEVENTS_ENABLED_1 | Event name | Event count and key events |
+
+Check configuration and run the approved reports from the Matomo root.
+
+```sh
+php console shoplocal:collect 1
+php console shoplocal:collect 1 gaitems --run
+php console shoplocal:collect 1 gatraffic --run
+php console shoplocal:collect 1 gaevents --run
+```
+
+Check Sources for batch counts. Rows are in the prefixed shoplocal_observations table by site, source and property date with currency, timezone and thresholding flag. Compare with the same GA4 property, dimensions and date four days before UTC today. Use the individual BACKFILL flags in collection.env.example for up to 90 days, with at most three additional missing dates per run. Each extra page and day uses API quota.
+
+Reports overlap. Never add key events across reports or treat them as confirmed orders. Validate itemId against the store feed before joining Shopify IDs. Collection depends on existing GA4 instrumentation. Review event names and traffic labels for sensitive data before enabling. No raw event stream, user IDs, page URLs or BigQuery setup are requested.
+
+Each report uses ordered pages of up to 5,000 rows. Failed pages, duplicate dimensions, sampling, restricted metrics, reported other-row data loss or more than 50,000 rows reject the entire date and preserve its last successful batch. A thresholding flag means Google may suppress data. An ambiguous empty response fails closed. See [response metadata](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/ResponseMetaData).

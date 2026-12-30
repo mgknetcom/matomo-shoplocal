@@ -2,7 +2,7 @@
 
 A self-hosted ecommerce reporting plugin for Matomo On-Premise. Import daily sales snapshots on your own server and view them in Matomo without a new storefront tracker.
 
-**0.11.0 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.11.0) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+**0.12.0 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.12.0) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 See [optional Shopify imports](SHOPIFY.md#011-optional-daily-observations) for product URLs, collections, stock by location, abandoned checkouts, returns and refunds. All four require explicit activation.
 
@@ -53,7 +53,7 @@ For partial, failed or missing status declarations send an empty rows list. Fail
 
 ## Acquisition
 
-[GA4 and Search Console setup](PROVIDERS.md) covers daily totals, offline imports and optional scheduled access.
+[GA4 and Search Console setup](PROVIDERS.md) covers daily totals, GA4 item, traffic and key event reports, offline imports and optional scheduled access.
 
 ## Inventory, journeys and customer cohorts
 

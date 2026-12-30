@@ -80,3 +80,4 @@ docker compose exec -T --user www-data app php console scheduled-tasks:run 'Piwi
 docker compose exec -T --user www-data app php console shoplocal:collect 1
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/collection.php
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/observations.php
+docker compose exec -T --user www-data app php -d display_errors=1 < tests/ga-details.php
