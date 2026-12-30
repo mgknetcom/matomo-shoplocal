@@ -21,13 +21,14 @@ Run these from the repository root. CI (.github/workflows/checks.yml) runs the w
 | Step | Command | Notes |
 | --- | --- | --- |
 | Coding standard | `composer install` then `composer lint` | phpcs with the Matomo standard over ShopLocal and the MatomoHide submodule |
+| PHPUnit | `./console tests:run ShopLocal` from a Matomo 6 git checkout (not the Docker image, which has no tests/) with `composer install`, `[database_tests]` in config/config.ini.php and ShopLocal/ linked into plugins/ | Unit and integration tests in ShopLocal/tests. CI (.github/workflows/matomo-tests.yml) runs them with matomo-org/github-action-tests against 6.0.1 and 6.x-dev on PHP 8.1 and 8.5. Unit tests cover pure parsing and validation; integration tests cover install() and site-admin access to sales. |
 | Smoke instance | `bash start.sh --test` | Provisions Matomo 6.0.1 and MariaDB on 127.0.0.1:18766, copies ShopLocal/ into the container, runs migrations, then runs smoke.sh. Needs Docker Compose v2, OpenSSL and Python 3 (`PYTHON=python` if needed). |
 | Rerun checks | `bash smoke.sh` | Only against the running smoke instance. Rerun start.sh first after editing ShopLocal/, because the container holds a copy of the plugin. |
 | Synthetic lab | `bash lab.sh start`, `bash lab.sh run`, `bash lab.sh check` | Separate project shoplocal-synthetic on port 18767 with the hourly collector. `status` and `stop` are also available. |
 | Package | `bash package.sh` | Writes dist/ShopLocal-<version>.zip from plugin.json, tests the archive and fails if tests, agent files, .env, CSV, SQL or anything outside the plugin folder got in. `bash package.sh MatomoHide` builds the submodule plugin. |
 | Whitespace | `git diff --check` | |
 
-Smoke checks are PHP scripts in tests/ piped into the container, plus check_widget.py for anonymous denial. Add a new check as a tests/*.php script and call it from smoke.sh. Keep fixtures synthetic.
+Smoke checks are PHP scripts in tests/ piped into the container, plus check_widget.py for anonymous denial. Add a new check as a tests/*.php script and call it from smoke.sh. Put pure logic tests in ShopLocal/tests/Unit/*Test.php (PHPUnit TestCase) and database or access tests in ShopLocal/tests/Integration/*Test.php (IntegrationTestCase with FakeAccess), both with `@group ShopLocal`. Start from `./console generate:test`. Keep fixtures synthetic and the tests offline.
 
 After packaging, inspect the ZIP with `unzip -l dist/ShopLocal-<version>.zip`. It must contain plugin.json, LICENSE, README.md, lang/, templates/ and PHP sources only, and no .env, tokens, exports or lab files. Do not stop or recreate a Compose stack that another agent may be using. See AGENTS.md for a separate project name and port.
 

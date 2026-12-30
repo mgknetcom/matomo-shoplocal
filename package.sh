@@ -5,7 +5,7 @@ case "$plugin" in ShopLocal|MatomoHide) ;; *) exit 2 ;; esac
 version=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$plugin/plugin.json")
 mkdir -p dist
 file="dist/$plugin-$version.zip"
-zip -q -FS -r "$file" "$plugin" -i '*.php' '*/plugin.json' '*/LICENSE' '*/README.md' '*/lang/*.json' '*/templates/*.twig'
+zip -q -FS -r "$file" "$plugin" -i '*.php' '*/plugin.json' '*/LICENSE' '*/README.md' '*/lang/*.json' '*/templates/*.twig' -x '*/tests/*'
 unzip -tq "$file"
 # Fail if anything outside the plugin, development aids or private data reach the archive.
 bad=$(unzip -Z1 "$file" | grep -vE "^$plugin/" || true)

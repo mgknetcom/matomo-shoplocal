@@ -1,0 +1,56 @@
+# Runs ShopLocal/tests (PHPUnit unit and integration tests) inside a real Matomo checkout.
+# Based on `./console generate:test-action --plugin=ShopLocal`, adapted because the plugin lives in
+# ShopLocal/ and not at the repository root. Run locally with `./console tests:run ShopLocal`.
+name: Matomo PHPUnit tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: matomo-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  PluginTests:
+    name: PHP ${{ matrix.php }}, Matomo ${{ matrix.target }}, ${{ matrix.database.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.5']
+        # minimum_required_matomo resolves to 6.0.1 from plugin.json. 6.x-dev is the newest Matomo 6.
+        # Do not use maximum_supported_matomo: with "<7.0.0" the action looks for 7.0.0 and falls back
+        # to another major version.
+        target: ['minimum_required_matomo', '6.x-dev']
+        database:
+          - {engine: 'Mysql', version: '8.0'}
+        include:
+          - php: '8.5'
+            target: '6.x-dev'
+            database: {engine: 'Mariadb', version: '10.6'}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: repository
+          persist-credentials: false
+      # The action copies everything in the workspace root into plugins/<plugin-name>, so only the
+      # plugin may stay there: no lab, build tools, agent files or a second plugin.
+      - name: Put the plugin at the workspace root
+        run: |
+          shopt -s dotglob
+          mv repository/ShopLocal/* .
+          rm -rf repository
+          test -f plugin.json && test -d tests
+      - name: Run tests
+        # The only tag, v1, predates Matomo 5 and 6, so pin a reviewed commit of main instead.
+        uses: matomo-org/github-action-tests@0a3f07ecac5297aaef0fb8e3f2acde73904d92f2
+        with:
+          plugin-name: 'ShopLocal'
+          php-version: ${{ matrix.php }}
+          test-type: 'PluginTests'
+          mysql-engine: ${{ matrix.database.engine }}
+          mysql-version: ${{ matrix.database.version }}
+          matomo-test-branch: ${{ matrix.target }}
+          upload-artifacts: false
