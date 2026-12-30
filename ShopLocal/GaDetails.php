@@ -4,12 +4,14 @@ namespace Piwik\Plugins\ShopLocal;
 
 final class GaDetails
 {
-    public const SOURCES = ['gaitems','gatraffic','gaevents'];
+    public const SOURCES = ['gaitems','gatraffic','gaevents','galanding','gacampaigns'];
 
     private const REPORTS = [
         'gaitems' => [['itemId'],['itemsViewed','itemsAddedToCart','itemsCheckedOut','itemsPurchased','itemRevenue']],
         'gatraffic' => [['sessionSource','sessionMedium','sessionDefaultChannelGroup','deviceCategory'],
             ['sessions','engagedSessions','keyEvents','ecommercePurchases']],
+        'galanding' => [['landingPage'],['sessions','engagedSessions','keyEvents','ecommercePurchases']],
+        'gacampaigns' => [['sessionCampaignId','sessionCampaignName'],['sessions','keyEvents','ecommercePurchases']],
         'gaevents' => [['eventName'],['eventCount','keyEvents']],
     ];
 
@@ -61,6 +63,9 @@ final class GaDetails
                 $values = array_column($row['dimensionValues'], 'value');
                 $numbers = array_column($row['metricValues'], 'value');
                 $payload = $info + array_combine($dims, $values);
+                if (isset($payload['landingPage'])) {
+                    $payload['landingPage'] = preg_split('/[?#]/', $payload['landingPage'])[0];
+                }
                 $key = hash('sha256', json_encode($values, JSON_THROW_ON_ERROR));
                 if (isset($rows[$key]) || count(array_filter($values, 'is_string')) !== count($dims)) {
                     throw new \UnexpectedValueException('Duplicate or malformed GA4 dimensions');

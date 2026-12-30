@@ -9,7 +9,9 @@ use Piwik\Site;
 final class Collection
 {
     public const SOURCES = ['catalog','shopify','clarity','ga4','gsc','googleads','meta',
-        ...Observations::SOURCES, ...GaDetails::SOURCES];
+        ...Observations::SOURCES, ...self::DETAILS,
+        'cldevice','clbrowser','clos','clchannel','clsource','clcampaign'];
+    public const DETAILS = [...GaDetails::SOURCES, ...SearchDetails::SOURCES, ...AdDetails::SOURCES];
 
     public static function table(): string
     {
@@ -41,6 +43,15 @@ final class Collection
         $prefix = in_array($source, ['catalog', ...Observations::SOURCES], true) ? 'shopify' : $source;
         if (in_array($source, GaDetails::SOURCES, true)) {
             $prefix = 'ga4';
+        }
+        if (in_array($source, SearchDetails::SOURCES, true)) {
+            $prefix = 'gsc';
+        }
+        if (in_array($source, AdDetails::SOURCES, true)) {
+            $prefix = AdDetails::provider($source);
+        }
+        if (isset(Clarity::GROUPS[$source])) {
+            $prefix = 'clarity';
         }
         $keys = match ($prefix) {
             'catalog','shopify' => ['HOST','TOKEN'],
@@ -77,6 +88,16 @@ final class Collection
             return 'busy';
         }
         try {
+            if (isset(Clarity::GROUPS[$source]) && !$missing) {
+                $last = Db::fetchOne(
+                    'SELECT status FROM ' . self::table() .
+                    ' WHERE idsite=? AND source=? AND attempted_utc>=UTC_DATE()',
+                    [$site,$source]
+                );
+                if ($last && $last !== 'missing_config') {
+                    return $last === 'received' ? 'already_received' : 'failed';
+                }
+            }
             Db::query('INSERT INTO ' . self::table() . ' (idsite,source,status,attempted_utc)
                 VALUES (?,?,"running",UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE
                 status="running",attempted_utc=UTC_TIMESTAMP()', [$site,$source]);
@@ -102,6 +123,8 @@ final class Collection
             Observations::capture($site, $source);
         } elseif ($source === 'catalog') {
             Catalog::capture($site);
+        } elseif (isset(Clarity::GROUPS[$source])) {
+            Clarity::details($site, $source);
         } elseif ($source === 'clarity') {
             $token = Reports::config($site, 'clarity', 'TOKEN');
             return Clarity::run($site, static fn() => Clarity::fetch($token));
@@ -119,6 +142,10 @@ final class Collection
             foreach (self::reportDays($site, $source) as $day) {
                 if (in_array($source, GaDetails::SOURCES, true)) {
                     GaDetails::capture($site, $source, $day);
+                } elseif (in_array($source, SearchDetails::SOURCES, true)) {
+                    SearchDetails::capture($site, $source, $day);
+                } elseif (in_array($source, AdDetails::SOURCES, true)) {
+                    AdDetails::capture($site, $source, $day);
                 } else {
                     Reports::sync($site, $source, $day);
                 }
@@ -148,13 +175,49 @@ final class Collection
         return $days;
     }
 
+    public static function gaps(int $site, \DateTimeImmutable $today): array
+    {
+        $end = $today->modify('-4 days');
+        $start = $end->modify('-13 days')->format('Y-m-d');
+        $known = Db::fetchAll(
+            'SELECT source,day FROM ' . Observations::batches() . ' WHERE idsite=? AND day>=?
+            UNION ALL SELECT source,day FROM ' . Reports::table() .
+            ' WHERE idsite=? AND day>=? AND status="received"',
+            [$site,$start,$site,$start]
+        );
+        $first = Db::fetchAll(
+            'SELECT source,MIN(day) AS first_day FROM ' . Observations::batches() . ' WHERE idsite=? GROUP BY source
+            UNION ALL SELECT source,MIN(day) AS first_day FROM ' . Reports::table() .
+            ' WHERE idsite=? AND status="received" GROUP BY source',
+            [$site,$site]
+        );
+        $days = [];
+        foreach ($known as $row) {
+            $days[$row['source']][$row['day']] = true;
+        }
+        $missing = [];
+        foreach ($first as $row) {
+            $source = $row['source'];
+            if (!in_array($source, [...Reports::SOURCES,...self::DETAILS], true)) {
+                continue;
+            }
+            for ($offset = 13; $offset >= 0; $offset--) {
+                $day = $end->modify("-$offset days")->format('Y-m-d');
+                if ($day >= $row['first_day'] && !isset($days[$source][$day])) {
+                    $missing[$source][] = $day;
+                }
+            }
+        }
+        return $missing;
+    }
+
     public static function reportDays(int $site, string $source): array
     {
         $today = new \DateTimeImmutable('today', new \DateTimeZone('UTC'));
         $days = [$today->modify('-4 days')->format('Y-m-d')];
         $max = min(90, max(4, (int)Reports::config($site, $source, 'BACKFILL')));
         if ($max > 4) {
-            $detail = in_array($source, GaDetails::SOURCES, true);
+            $detail = in_array($source, self::DETAILS, true);
             $done = Db::fetchAll(
                 'SELECT day FROM ' . ($detail ? Observations::batches() : Reports::table()) .
                 ' WHERE idsite=? AND source=? AND ' . ($detail ? '' : 'status="received" AND ') . 'day>=?',

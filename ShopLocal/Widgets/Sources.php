@@ -29,9 +29,13 @@ class Sources extends \Piwik\Widget\Widget
         $runs = Db::fetchAll('SELECT source,status,attempted_utc,success_utc FROM ' . Collection::table() .
             ' WHERE idsite=?', [$site]);
         $latest = array_column($runs, null, 'source');
+        $gaps = Collection::gaps($site, new \DateTimeImmutable('today', new \DateTimeZone('UTC')));
         $sources = [];
         foreach (Collection::SOURCES as $name) {
             $sources[$name] = $latest[$name] ?? [];
+            $success = $latest[$name]['success_utc'] ?? null;
+            $sources[$name]['stale'] = $success && strtotime($success . ' UTC') < time() - 172800;
+            $sources[$name]['missing'] = implode(', ', $gaps[$name] ?? []);
         }
         $catalog = Db::fetchRow('SELECT MAX(captured_utc) AS captured,COUNT(*) AS variants FROM ' . Catalog::table() .
             ' WHERE idsite=? AND day=(SELECT MAX(day) FROM ' . Catalog::table() . ' WHERE idsite=?)', [$site,$site]);

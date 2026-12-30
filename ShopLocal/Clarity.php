@@ -6,14 +6,72 @@ use Piwik\Db;
 
 final class Clarity
 {
-    // Retain numeric aggregates only. Exclude all page, title, visitor and URL breakdowns.
+    // Allow numeric aggregates with approved dimensions only.
     private const METRICS = ['Traffic','ScrollDepth','EngagementTime','DeadClickCount','RageClickCount',
         'QuickbackClick','QuickBackClick','ExcessiveScroll','ScriptErrorCount','ErrorClickCount','LowScrollDepth'];
 
-    private const FIELDS = ['totalSessionCount','totalBotSessionCount','distantUserCount','distinctUserCount',
+    private const FIELDS = ['PagesPerSessionPercentage',
+        'totalSessionCount','totalBotSessionCount','distantUserCount','distinctUserCount',
         'pagesPerSessionPercentage','averageScrollDepth','averageTime','totalTime','activeTime','averageActiveTime',
         'sessionsCount','sessionsWithMetricPercentage','sessionsWithMetricCount','pagesViews','pageViews',
         'subTotal','totalCount','percentage','count','average','averageTimeSpent','averageEngagementTime'];
+
+    public const GROUPS = [
+        'cldevice' => 'Device','clbrowser' => 'Browser','clos' => 'OS','clchannel' => 'Channel',
+        'clsource' => 'Source','clcampaign' => 'Campaign',
+    ];
+
+    public static function details(int $site, string $source, ?array $fixture = null): int
+    {
+        $dim = self::GROUPS[$source];
+        $stamp = gmdate('Y-m-d H:i:s');
+        $day = substr($stamp, 0, 10);
+        $url = 'https://www.clarity.ms/export-data/api/v1/project-live-insights?numOfDays=1&dimension1=' . $dim;
+        $groups = $fixture ?? Reports::request($url, Reports::config($site, 'clarity', 'TOKEN'), null);
+        $rows = [];
+        $traffic = false;
+        foreach ($groups as $group) {
+            $name = str_replace(' ', '', $group['metricName'] ?? '');
+            if (!in_array($name, self::METRICS, true)) {
+                continue;
+            }
+            if (!is_array($group['information'] ?? null) || count($group['information']) >= 1000) {
+                throw new \UnexpectedValueException('Incomplete Clarity breakdown');
+            }
+            foreach ($group['information'] as $entry) {
+                $label = $entry[$dim] ?? null;
+                if (!is_string($label)) {
+                    throw new \UnexpectedValueException('Missing Clarity dimension');
+                }
+                $key = hash('sha256', json_encode([$name,$label], JSON_THROW_ON_ERROR));
+                $values = [];
+                foreach ($entry as $field => $value) {
+                    if ($field === 'PagesPerSessionPercentage') {
+                        $field = 'pagesPerSessionPercentage';
+                    }
+                    if (in_array($field, self::FIELDS, true) && is_numeric($value) && is_finite((float)$value)) {
+                        $values[$field] = (string)$value;
+                    }
+                }
+                if ($name === 'Traffic') {
+                    Reports::countValue($values['totalSessionCount'] ?? null);
+                    $traffic = true;
+                }
+                if (!$values) {
+                    continue;
+                }
+                if (isset($rows[$key])) {
+                    throw new \UnexpectedValueException('Duplicate Clarity dimension');
+                }
+                $data = ['metric' => $name,$dim => $label,'values' => $values,'windowHours' => 24];
+                $rows[$key] = [$site,$source,$day,$stamp,$key,json_encode($data, JSON_THROW_ON_ERROR)];
+            }
+        }
+        if (!$traffic) {
+            throw new \UnexpectedValueException('Missing Clarity traffic');
+        }
+        return Observations::replaceBatch($site, $source, $day, $stamp, $rows);
+    }
 
     public static function parse(string $json): array
     {

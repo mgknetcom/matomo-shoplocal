@@ -10,7 +10,9 @@
 <table class="dataTable">
 <thead><tr>{% for field in ['Source','Status','Attempt','Success'] %}<th>{{ ('ShopLocal_' ~ field)|translate }}</th>{% endfor %}</tr></thead>
 <tbody>{% for name, run in sources %}
-<tr><td>{{ name }}</td><td>{{ run.status ?? 'ShopLocal_NoRun'|translate }}</td>
+<tr><td>{{ name }}</td><td>{{ run.status ?? 'ShopLocal_NoRun'|translate }}
+{% if run.stale %}<br><strong>{{ 'ShopLocal_Stale'|translate }}</strong>{% endif %}
+{% if run.missing %}<br>{{ 'ShopLocal_Gaps'|translate }} {{ run.missing }}{% endif %}</td>
 <td>{{ run.attempted_utc ?? '—' }}</td><td>{{ run.success_utc ?? '—' }}</td></tr>
 {% endfor %}</tbody>
 </table>

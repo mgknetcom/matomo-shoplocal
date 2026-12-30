@@ -42,7 +42,7 @@ class Tasks extends \Piwik\Plugin\Tasks
 
     public function syncClarity()
     {
-        $this->runSources(['clarity']);
+        $this->runSources(['clarity', ...array_keys(Clarity::GROUPS)]);
     }
 
     public function syncShopify()
@@ -52,7 +52,7 @@ class Tasks extends \Piwik\Plugin\Tasks
 
     public function syncReports()
     {
-        $this->runSources([...Reports::SOURCES, ...GaDetails::SOURCES]);
+        $this->runSources([...Reports::SOURCES, ...Collection::DETAILS]);
     }
 
     public function refreshAlerts()

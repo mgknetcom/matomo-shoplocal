@@ -63,3 +63,25 @@ Check Sources for batch counts. Rows are in the prefixed shoplocal_observations 
 Reports overlap. Never add key events across reports or treat them as confirmed orders. Validate itemId against the store feed before joining Shopify IDs. Collection depends on existing GA4 instrumentation. Review event names and traffic labels for sensitive data before enabling. No raw event stream, user IDs, page URLs or BigQuery setup are requested.
 
 Each report uses ordered pages of up to 5,000 rows. Failed pages, duplicate dimensions, sampling, restricted metrics, reported other-row data loss or more than 50,000 rows reject the entire date and preserve its last successful batch. A thresholding flag means Google may suppress data. An ambiguous empty response fails closed. See [response metadata](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/ResponseMetaData).
+
+## Additional reports in 0.12.1
+
+Each source below is independent and off by default. Use [the environment example](collection.env.example) in the scheduler. Reuse the parent provider's credentials. Set SHOPLOCAL_GSCQUERIES_ENABLED_1=1 for example, replacing 1 with the site ID. Inspect configuration with php console shoplocal:collect 1 and run a single approved source with php console shoplocal:collect 1 gscqueries --run. Changing a parent totals switch does not disable a detail source.
+
+| Provider | Source keys | Daily records |
+|---|---|---|
+| Search Console | gscqueries, gscpages, gscpairs, gscmarkets | Separate web reports by query, page, query × page and country × device. Clicks, impressions, CTR as a ratio and average position |
+| GA4 | galanding, gacampaigns | Landing path or session campaign ID and name with sessions, key events and purchases. Landing pages include engaged sessions |
+| Meta | metacampaigns, metaads | Campaigns or ads with ad set IDs and names. Spend, currency, clicks, impressions, reach when present, action counts and values by type |
+| Google Ads | gcampaigns, gads | Campaigns or ads with ad group IDs and names. Spend, currency, clicks, impressions, conversions and conversion value |
+| Microsoft Clarity | cldevice, clbrowser, clos, clchannel, clsource, clcampaign | Separate trailing 24-hour breakdowns by device, browser, OS, channel, source or campaign. Traffic and supported numeric engagement, scroll and click diagnostics |
+
+**Data handling.** Review search terms, paths and campaign labels for sensitive data before activation. These can contain personal information. URL parameters and fragments are stripped from displayed page values. Distinct original URLs can share a cleaned path. Limit database access, agree a retention period and back up the prefixed shoplocal_observations and shoplocal_batches tables. Turning off a source leaves its data intact. The admin Sources widget shows counts and status. Detailed rows are local JSON in the database.
+
+**Coverage.** Calendar reports use the date label four days before UTC today. Each source's BACKFILL setting can extend the search for missing dates to 90 days with up to three extra dates per run. Sources lists missing dates in the last 14 due days since the first received date, including historical streams later disabled. It flags attempts whose last success was over 48 hours ago. Check whether today's scheduled job has finished before treating the newest date as missing.
+
+- [Search Analytics](https://developers.google.com/webmaster-tools/v1/searchanalytics/query) returns top rows. ShopLocal requests final web data in 5,000-row pages up to 50,000 rows per breakdown. Anonymized queries and provider limits prevent full coverage. Compare Pacific dates to unsegmented totals. Never sum overlapping reports or average row percentages.
+- Advertising imports follow provider cursors and reject duplicate keys, wrong dates or accounts and reports above 50,000 rows. Ad totals can differ from campaigns. Meta actions can overlap. Provider attribution and conversion windows differ. Do not book these amounts as store revenue.
+- [Clarity export](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api) allows ten requests per project per day across all consumers. The main token activates the total. Six additional switches can bring this to seven requests per site daily. Use a single site per project. Each dimension runs at most once per UTC day under normal scheduling. Compare rolling windows using capture time. No backfill, recordings or heatmap files. The API has a 1,000-row limit without pagination. A supported group reaching that cap fails the import. Smaller groups can still be incomplete.
+
+All new streams require live staging checks. Compare provider UI totals, dates, currency, timezones and a known row before using the data for decisions.

@@ -4,17 +4,31 @@ namespace Piwik\Plugins\ShopLocal;
 
 final class Ads
 {
-    public static function download(int $site, string $source, string $day, string $id, string $token): array
-    {
+    public static function download(
+        int $site,
+        string $source,
+        string $day,
+        string $id,
+        string $token,
+        string $level = 'account',
+        string $cursor = ''
+    ): array {
         if (!preg_match('/^[0-9]{1,24}$/D', $id)) {
             throw new \InvalidArgumentException('Use a numeric ad account ID');
         }
         if ($source === 'meta') {
+            $fields = 'account_id,account_currency,spend,impressions,clicks,date_start,date_stop';
+            if ($level !== 'account') {
+                $fields .= ',campaign_id,campaign_name,actions,action_values,reach';
+                if ($level === 'ad') {
+                    $fields .= ',adset_id,adset_name,ad_id,ad_name';
+                }
+            }
             $query = http_build_query([
-                'level' => 'account',
-                'fields' => 'account_id,account_currency,spend,impressions,clicks,date_start,date_stop',
+                'level' => $level,
+                'fields' => $fields,
                 'time_range' => json_encode(['since' => $day, 'until' => $day]),
-            ]);
+            ] + ($cursor === '' ? [] : ['after' => $cursor]));
             return Reports::request("https://graph.facebook.com/v27.0/act_$id/insights?$query", $token, null);
         }
         $developer = Reports::config($site, $source, 'DEVELOPER_TOKEN');
@@ -28,8 +42,19 @@ final class Ads
         }
         $query = "SELECT customer.id, customer.currency_code, segments.date, metrics.cost_micros,
             metrics.clicks, metrics.impressions FROM customer WHERE segments.date = '$day'";
+        if ($level !== 'account') {
+            $fields = 'campaign.id, campaign.name, metrics.conversions, metrics.conversions_value';
+            $from = 'campaign';
+            if ($level === 'ad') {
+                $fields .= ', ad_group.id, ad_group.name, ad_group_ad.ad.id, ad_group_ad.ad.type';
+                $from = 'ad_group_ad';
+            }
+            $query = "SELECT customer.id, customer.currency_code, segments.date, metrics.cost_micros,
+                metrics.clicks, metrics.impressions, $fields FROM $from WHERE segments.date = '$day'";
+        }
         $url = "https://googleads.googleapis.com/v26/customers/$id/googleAds:search";
-        return Reports::request($url, $token, ['query' => $query], $headers);
+        return Reports::request($url, $token, ['query' => $query] +
+            ($cursor === '' ? [] : ['pageToken' => $cursor]), $headers);
     }
 
     public static function parse(string $source, string $day, array $response, string $expected): array
