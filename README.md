@@ -2,7 +2,7 @@
 
 A self-hosted ecommerce reporting plugin for Matomo On-Premise. Import daily sales snapshots on your own server and view them in Matomo without a new storefront tracker.
 
-**0.5.0 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.5.0) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+**0.6.0 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.6.0) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 Site administrators can filter product sales by Matomo period and product ID, export CSV and inspect import status. The report supports up to 366 days and 10,000 stored rows. Site viewers can read the latest 30 Clarity snapshots. The Clarity history and sales import status are independent of the dashboard period.
 
@@ -40,6 +40,10 @@ The array format above marks affected dates partial. Older rows without a ledger
 ~~~
 
 For partial, failed or missing status declarations send an empty rows list. Failed and missing dates hide previous values. Partial dates may show older amounts. Product identifiers starting with a hyphen receive an apostrophe in CSV.
+
+## Acquisition
+
+[GA4 and Search Console setup](PROVIDERS.md) covers daily totals, offline imports and optional scheduled access.
 
 ## Shopify sales
 

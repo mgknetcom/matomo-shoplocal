@@ -22,6 +22,7 @@ class ShopLocal extends \Piwik\Plugin
         ) ENGINE=InnoDB');
         self::installHistory();
         self::installShopify();
+        Reports::install();
     }
 
     public static function coverage()

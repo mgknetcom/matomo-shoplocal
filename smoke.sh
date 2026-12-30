@@ -35,4 +35,12 @@ for day in 09 10 11 12 13 14; do
     (head -1 tests/shopify.csv; echo "2024-01-$day,3$day,4$day,X,100,EUR,100,0,0") |
         docker compose exec -T --user www-data app php console shoplocal:shopify 1 "2024-01-$day"
 done
+for source in ga4 gsc; do
+    for pass in 1 2; do
+        docker compose exec -T --user www-data app php console shoplocal:report 1 "$source" 2024-01-08 < "tests/$source.json"
+    done
+    if echo '{"rows":[]}' | docker compose exec -T --user www-data app php console shoplocal:report 1 "$source" 2024-01-08 >/dev/null 2>&1; then
+        exit 1
+    fi
+done
 python3 check_widget.py

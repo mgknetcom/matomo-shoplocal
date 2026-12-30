@@ -1,0 +1,7 @@
+<p>{{ 'ShopLocal_ProviderDays'|translate }}</p>
+<table class="dataTable"><tbody>
+{% for report in reports %}
+<tr><td>{{ report.day }}</td><td>{{ report.source }}</td><td>{{ report.status }}</td>
+<td>{% for metric, value in report.values %}{{ metric }}: {{ value ?? '—' }}<br>{% endfor %}</td></tr>
+{% endfor %}
+</tbody></table>

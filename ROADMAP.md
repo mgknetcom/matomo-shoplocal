@@ -27,6 +27,8 @@ Give a shop owner one local Matomo interface for traffic, sales, marketing, prof
 
 ## 0.6–0.7 — Acquisition and advertising
 
+- [x] 0.6 — GA4 and Search Console daily aggregate preview with synthetic payload tests.
+
 - Add GA4 and Search Console, then Meta Ads and Google Ads. Evaluate Bing, TikTok, Klaviyo and social sources against actual demand and cost.
 - Verify permissions, quotas, historical access and export options before each integration. Keep platform conversions distinct from confirmed orders. Report unattributed sales and reconcile spend by account, day and currency.
 

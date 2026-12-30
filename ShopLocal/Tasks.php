@@ -8,6 +8,7 @@ class Tasks extends \Piwik\Plugin\Tasks
     {
         $this->daily('syncClarity');
         $this->daily('syncShopify');
+        $this->daily('syncReports');
     }
 
     public function syncClarity()
@@ -41,6 +42,27 @@ class Tasks extends \Piwik\Plugin\Tasks
         }
         if ($failed) {
             throw new \RuntimeException('Shopify refresh stopped for site/date ' . implode(', ', $failed));
+        }
+    }
+
+    public function syncReports()
+    {
+        $failed = [];
+        foreach (\Piwik\Plugins\SitesManager\API::getInstance()->getAllSitesId() as $id) {
+            foreach (Reports::SOURCES as $source) {
+                if (Reports::config($id, $source, 'ENABLED') !== '1') {
+                    continue;
+                }
+                $day = gmdate('Y-m-d', strtotime('-4 days'));
+                try {
+                    Reports::sync($id, $source, $day);
+                } catch (\Throwable $e) {
+                    $failed[] = $id . '/' . $source . '/' . $day;
+                }
+            }
+        }
+        if ($failed) {
+            throw new \RuntimeException('Provider refresh failed for ' . implode(', ', $failed));
         }
     }
 }

@@ -13,6 +13,7 @@ def widget(action='daily',query='period=day&date=2026-12-14'):
 assert '<td>2200</td>' not in widget()
 assert 'Last write (UTC)' not in widget('sources')
 assert '2200' not in widget('exportCsv')
+assert 'sessions: 127' not in widget('acquisition')
 page=client.open(url+'?module=Login').read().decode()
 nonce=re.search('id="login_form_nonce" value="([^"]+)',page)[1]
 password=dict(line.split('=',1) for line in Path('.env').read_text().splitlines() if '=' in line)['ADMIN_PASSWORD']
@@ -41,3 +42,7 @@ assert len({r['Date'] for r in weekly if r['Coverage']=='complete'})==7
 assert sum(int(r['Net (minor units)']) for r in weekly if r['Currency']=='EUR')==2800
 assert sum(int(r['Net (minor units)']) for r in weekly if r['Currency']=='USD')==400
 print('OK: 7/7 closed fixture days, EUR 28.00 and USD 4.00')
+reports=widget('acquisition')
+assert reports.count('sessions: 127')==1 and 'views: 331' in reports
+assert 'ctr_percent: 6' in reports and 'position: 7.25' in reports
+print('OK: GA4 and Search Console totals, no duplicates')

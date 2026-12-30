@@ -1,6 +1,8 @@
 {
     "ShopLocal": {
         "Daily": "ShopLocal — product sales",
+        "Acquisition": "ShopLocal — acquisition reports",
+        "ProviderDays": "Latest 60 provider reports. Dates use each provider’s time zone. Missing values are unknown.",
         "SyncShopify": "ShopLocal — sync Shopify daily",
         "SyncHelp": "Refresh the last three closed sales dates. Requires server-side credentials. Use a dedicated site for Shopify sales.",
         "Sources": "ShopLocal — import status",
