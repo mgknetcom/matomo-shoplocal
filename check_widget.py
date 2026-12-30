@@ -15,6 +15,8 @@ assert 'Last write (UTC)' not in widget('sources')
 assert '2200' not in widget('exportCsv')
 assert 'sessions: 127' not in widget('acquisition')
 assert '40.91%' not in widget('margin','period=day&date=2024-01-08')
+assert 'Suggested units' not in widget('stock','period=day&date=2024-01-14')
+assert 'Return views' not in widget('productJourney','period=day&date=2024-01-18&product=X')
 page=client.open(url+'?module=Login').read().decode()
 nonce=re.search('id="login_form_nonce" value="([^"]+)',page)[1]
 password=dict(line.split('=',1) for line in Path('.env').read_text().splitlines() if '=' in line)['ADMIN_PASSWORD']
@@ -55,3 +57,16 @@ margin=widget('margin','period=day&date=2024-01-08')
 assert '<td>900</td><td>40.91%</td>' in margin
 assert '<td>400</td><td>—</td><td>—</td>' in margin
 print('OK: EUR contribution, USD missing cost and rejected currency rollback')
+stock=widget('stock','period=range&date=2024-01-08,2024-01-16')
+assert stock.count('<td>2024-01-14</td>')==1 and '<td>5</td><td>12</td>' in stock
+assert '<td>1200</td>' in stock and '<td>1000</td>' in stock
+assert '<td>—</td><td>—</td>' in widget('stock','period=day&date=2024-01-16')
+query='period=day&date=2024-01-18&product=X'
+path=widget('productJourney',query)
+assert 'Shopify orders with product 2' in path and 'Without linked view 1' in path, path[:350]
+assert 'Return views 1' in path and 'Y: 1</div>' in path
+for label in ['Bought product','Only other products','No observed purchase','Unresolved order']:
+    assert label+': 1' in path
+assert '<td>Bought product</td><td>1</td>' in path
+assert '<td>Bought product</td><td>0</td>' in widget('productJourney',query+'&strict=100')
+print('OK: inventory gaps, historical price, baskets, return views, outcomes and strict funnel')

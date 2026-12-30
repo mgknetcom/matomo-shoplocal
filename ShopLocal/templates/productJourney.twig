@@ -1,0 +1,28 @@
+<form method="get" action="index.php" target="_blank">
+    <input type="hidden" name="module" value="ShopLocal">
+    <input type="hidden" name="action" value="productJourney">
+    <input type="hidden" name="idSite" value="{{ site }}">
+    <input type="hidden" name="period" value="range">
+    <input type="hidden" name="date" value="{{ start }},{{ end }}">
+    <label>{{ 'ShopLocal_Product'|translate }} <input required name="product" value="{{ product }}"></label>
+    <label>{{ 'ShopLocal_Strict'|translate }} <input name="strict" pattern="[01]{3}" value="{{ strict }}"></label>
+    <button type="submit">{{ 'ShopLocal_Filter'|translate }}</button>
+</form>
+{% if report %}
+<p>{{ 'ShopLocal_EventDays'|translate }} {{ report.eventDays }}/{{ days }}. {{ 'ShopLocal_JourneyNote'|translate }}</p>
+<p>{{ 'ShopLocal_Purchases'|translate }} {{ report.purchases }} · {{ 'ShopLocal_Unlinked'|translate }} {{ report.unlinked }} · {{ 'ShopLocal_Returns'|translate }} {{ report.returns }}</p>
+<table class="dataTable">
+<thead><tr><th></th><th>{{ 'ShopLocal_Sessions'|translate }}</th><th>{{ 'ShopLocal_Start'|translate }}</th><th>{{ 'ShopLocal_Previous'|translate }}</th></tr></thead>
+<tbody>{% for key in ['View','Cart','Checkout','Bought'] %}
+{% set prev = report.steps[loop.index0 > 0 ? loop.index0 - 1 : 0] %}
+{% set count = report.steps[loop.index0] %}
+<tr><td>{{ ('ShopLocal_' ~ key)|translate }}</td><td>{{ count }}</td>
+<td>{{ report.steps[0] ? (100 * count / report.steps[0])|round(1) ~ '%' : '—' }}</td>
+<td>{{ prev ? (100 * count / prev)|round(1) ~ '%' : '—' }}</td></tr>
+{% endfor %}</tbody></table>
+{% for key,count in report.groups %}<p>{{ ('ShopLocal_' ~ key)|translate }}: {{ count }}</p>{% endfor %}
+{% for title,items in {'ShopLocal_Next': report.next, 'ShopLocal_Basket': report.co} %}
+<h3>{{ title|translate }}</h3>
+{% for item,count in items %}<div>{{ item }}: {{ count }}</div>{% else %}—{% endfor %}
+{% endfor %}
+{% endif %}

@@ -1,6 +1,16 @@
 {
     "ShopLocal": {
         "Daily": "ShopLocal — product sales",
+        "Stock": "ShopLocal — stock and replenishment",
+        "StockNote": "Latest 500 rows in this period. Estimates need seven consecutive in-stock dates. Check inbound shipments before reordering.",
+        "Variant": "Variant",
+        "Price": "Price (minor units)",
+        "OnHand": "On hand",
+        "Sold": "Units sold",
+        "Lead": "Lead days",
+        "Minimum": "Minimum",
+        "Cover": "Days left",
+        "Suggest": "Suggested units",
         "Margin": "ShopLocal — contribution margin",
         "MarginNote": "Up to 500 product rows on complete Shopify days. Missing or changed costs suppress contribution. Rates require positive net sales.",
         "Lines": "Lines",
@@ -31,6 +41,24 @@
         "From": "From UTC",
         "To": "To UTC",
         "Sessions": "Sessions",
-        "Empty": "No local Clarity snapshots for this site."
+        "Empty": "No local Clarity snapshots for this site.",
+        "Journey": "ShopLocal — product journey",
+        "Strict": "Immediate transitions (1 = next distinct action, 0 = later allowed)",
+        "EventDays": "Dates with observed sessions",
+        "JourneyNote": "Observed sessions only. Missing dates and absent events do not prove zero activity.",
+        "Purchases": "Shopify orders with product",
+        "Unlinked": "Without linked view",
+        "Returns": "Return views",
+        "Start": "From start",
+        "Previous": "From previous",
+        "View": "Viewed",
+        "Cart": "Added to cart",
+        "Checkout": "Checkout",
+        "Bought": "Bought product",
+        "Other": "Only other products",
+        "Unobserved": "No observed purchase",
+        "Unknown": "Unresolved order",
+        "Next": "Next observed action",
+        "Basket": "Bought together by order"
     }
 }

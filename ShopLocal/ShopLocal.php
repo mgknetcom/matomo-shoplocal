@@ -24,6 +24,8 @@ class ShopLocal extends \Piwik\Plugin
         self::installShopify();
         Reports::install();
         Costs::install();
+        Inventory::install();
+        Journey::install();
     }
 
     public static function coverage()

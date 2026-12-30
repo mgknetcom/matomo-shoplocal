@@ -1,0 +1,5 @@
+<p>{{ 'ShopLocal_StockNote'|translate }}</p>
+<table class="dataTable">
+<thead><tr>{% for key in ['General_Date','ShopLocal_Product','ShopLocal_Variant','ShopLocal_Currency','ShopLocal_Price','ShopLocal_OnHand','ShopLocal_Sold','ShopLocal_Lead','ShopLocal_Minimum','ShopLocal_Cover','ShopLocal_Suggest'] %}<th>{{ key|translate }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in history %}<tr>{% for value in row %}<td>{{ value ?? '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>

@@ -43,6 +43,8 @@ Give a shop owner one local Matomo interface for traffic, sales, marketing, prof
 
 ## 0.9 — Journeys and customers
 
+- [x] Preview inventory snapshots, historical pricing, seven-day replenishment, basket counts, ordered session imports and independent transition rules. See [examples](OPERATIONS.md). Live ingestion and forecast backtesting remain open.
+
 - Deliver basket analysis, repeat purchase intervals, cohorts, retention, CLV and churn estimates. Compare predictions against held-out periods.
 - Require ordered consented events for session paths and funnels. Count the first product view once, preserve returns, distinguish immediate and later steps, and isolate unknown outcomes. Validate purchases of other products and orders without observed views.
 - Never infer individual routes from aggregate reports. Require observed visibility for impressions. Suppress anomaly alerts during ingestion failures. Evaluate local recording and experiments separately if existing exports fall short.

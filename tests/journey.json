@@ -1,0 +1,6 @@
+{"day":"2024-01-18","sessions":[
+  {"id":"A","events":[["a","page","category"],["b","view","X"],["c","page","shipping"],["d","view","X"],["d","view","X"],["e","cart","X"],["f","checkout","X"],["g","order","700"]]},
+  {"id":"B","events":[["a","view","X"],["b","cart","Y"],["c","checkout","Y"],["d","order","701"]]},
+  {"id":"C","events":[["a","view","X"],["b","order","999"]]},
+  {"id":"D","events":[["a","view","X"]]}
+]}
