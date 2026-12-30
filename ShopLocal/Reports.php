@@ -7,7 +7,7 @@ use Piwik\Db;
 
 final class Reports
 {
-    public const SOURCES = ['ga4','gsc'];
+    public const SOURCES = ['ga4','gsc','meta','googleads'];
 
     public static function table(): string
     {
@@ -57,6 +57,9 @@ final class Reports
     {
         $id = self::config($site, $source, 'ID');
         $token = self::config($site, $source, 'TOKEN');
+        if (in_array($source, ['meta','googleads'], true)) {
+            return Ads::download($site, $source, $day, $id, $token);
+        }
         $range = ['startDate' => $day,'endDate' => $day];
         if ($source === 'ga4' && ctype_digit($id)) {
             return self::request("https://analyticsdata.googleapis.com/v1beta/properties/$id:runReport", $token, [
@@ -121,7 +124,10 @@ final class Reports
         }
         Shopify::bounds($site, $day);
         try {
-            $metrics = self::parse($source, $fixture ?? self::download($site, $source, $day));
+            $payload = $fixture ?? self::download($site, $source, $day);
+            $metrics = in_array($source, ['meta','googleads'], true)
+                ? Ads::parse($source, $day, $payload, self::config($site, $source, 'ID'))
+                : self::parse($source, $payload);
             $json = json_encode($metrics, JSON_THROW_ON_ERROR);
         } catch (\Throwable $e) {
             if ($fixture === null) {

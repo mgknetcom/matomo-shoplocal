@@ -46,3 +46,7 @@ reports=widget('acquisition')
 assert reports.count('sessions: 127')==1 and 'views: 331' in reports
 assert 'ctr_percent: 6' in reports and 'position: 7.25' in reports
 print('OK: GA4 and Search Console totals, no duplicates')
+assert reports.count('spend: 12.340000')==1 and 'currency: EUR' in reports
+assert reports.count('spend: 3.200001')==1 and 'currency: USD' in reports
+assert 'account: 12345678901234567' in reports
+print('OK: ad account, currency and exact micros')

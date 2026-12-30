@@ -27,6 +27,8 @@ Give a shop owner one local Matomo interface for traffic, sales, marketing, prof
 
 ## 0.6–0.7 — Acquisition and advertising
 
+- [x] 0.7 — Meta Ads and Google Ads account spend, clicks and impressions. Live checks and campaign attribution pending.
+
 - [x] 0.6 — GA4 and Search Console daily aggregate preview with synthetic payload tests.
 
 - Add GA4 and Search Console, then Meta Ads and Google Ads. Evaluate Bing, TikTok, Klaviyo and social sources against actual demand and cost.

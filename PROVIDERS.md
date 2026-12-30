@@ -25,3 +25,16 @@ Use a secret manager to set environment variables for the CLI and scheduler. Rep
 Run php console shoplocal:report 1 ga4 YYYY-MM-DD --api with a closed date. For daily scheduling set SHOPLOCAL_GA4_ENABLED_1 or SHOPLOCAL_GSC_ENABLED_1 to 1. Each enabled source requests one date four days behind UTC to allow processing time. Use the command to backfill or revise history. Each source retains its own calendar. Do not silently align GA4 property dates with Search Console Pacific dates.
 
 [GA4 runReport](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport) requests sessions and screenPageViews. Sampled or thresholded responses are rejected. [Search Console](https://developers.google.com/webmaster-tools/v3/searchanalytics/query) requests final web totals, clicks, impressions and average position. CTR is computed from counts. This preview does not reconstruct individual sessions or query/page breakdowns. Synthetic payloads have been tested. Live access and reconciliation are pending.
+
+## Advertising costs
+
+Use the same command with meta or googleads and a provider account total. Offline samples live in tests/meta.json and tests/googleads.json. The response date must match the requested day. The plugin keeps one account per source per Matomo site. A second account on the same site and day would replace the first if no ID is configured. Configure the ID even for offline imports to reject mismatches.
+
+| Source | Required server configuration for site 1 |
+|---|---|
+| meta | SHOPLOCAL_META_ID_1 (numeric account without act_ prefix), SHOPLOCAL_META_TOKEN_1 with ads_read |
+| googleads | SHOPLOCAL_GOOGLEADS_ID_1 (digits only), SHOPLOCAL_GOOGLEADS_TOKEN_1 (OAuth adwords), SHOPLOCAL_GOOGLEADS_DEVELOPER_TOKEN_1 and optionally SHOPLOCAL_GOOGLEADS_MANAGER_1 |
+
+Enable SHOPLOCAL_META_ENABLED_1 or SHOPLOCAL_GOOGLEADS_ENABLED_1 with value 1 for the same delayed daily refresh. Use an account with read-only privileges. Respect the provider's account-level quotas. API approval and token issuance are external dependencies. No credentials are included.
+
+[Meta Insights](https://developers.facebook.com/docs/marketing-api/insights/) uses v27.0 account totals. [Google Ads Search](https://developers.google.com/google-ads/api/docs/reporting/overview) uses v26 customer reporting. Spend is displayed in currency units to six decimal places, preserving micros without floating-point conversion. Empty, paginated and ambiguous responses fail closed. These reports do not assign purchases to campaigns, combine currencies, or calculate verified ROAS. All Shopify revenue remains unattributed until a reliable association is available.

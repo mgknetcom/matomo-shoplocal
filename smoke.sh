@@ -35,7 +35,7 @@ for day in 09 10 11 12 13 14; do
     (head -1 tests/shopify.csv; echo "2024-01-$day,3$day,4$day,X,100,EUR,100,0,0") |
         docker compose exec -T --user www-data app php console shoplocal:shopify 1 "2024-01-$day"
 done
-for source in ga4 gsc; do
+for source in ga4 gsc meta googleads; do
     for pass in 1 2; do
         docker compose exec -T --user www-data app php console shoplocal:report 1 "$source" 2024-01-08 < "tests/$source.json"
     done
@@ -44,3 +44,9 @@ for source in ga4 gsc; do
     fi
 done
 python3 check_widget.py
+for source in meta googleads; do
+    if docker compose exec -T --user www-data app php console shoplocal:report 1 "$source" 2024-01-09 < "tests/$source.json" >/dev/null 2>&1; then
+        echo 'Accepted a mismatched advertising date' >&2
+        exit 1
+    fi
+done
