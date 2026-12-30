@@ -1,0 +1,43 @@
+# ShopLocal development plan
+
+## Objective
+
+Give a shop owner one local Matomo interface for traffic, sales, marketing, profitability and operations. Target zero mandatory incremental subscription fees on existing hardware. Track maintenance hours, storage, backups, electricity and source fees separately. Prefer a documented CSV fallback when a provider requires a paid connector. Never enable billing automatically.
+
+## 0.3 — Local reporting preview
+
+- [x] Package a Matomo plugin with a local table, a migration and a batch import command.
+- [x] Render per-site sales and import status widgets. Check anonymous access and authenticated access in the demo.
+- [ ] Verify a second site, read-only roles, clean installation and recovery from an independently restored backup before recommending production use.
+
+## 0.4 — Coverage and Clarity
+
+- Add per-site source settings, restricted financial access, product and period filters, CSV export and a daily coverage ledger. Treat complete, missing, partial and failed days separately. Support corrections and explicit withdrawals.
+- Schedule the [Clarity dashboard export](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api) through Matomo tasks. Keep secrets outside the ZIP. Record the UTC window, dimensions, metric and result status. Respect provider quotas, flag possible truncation and never sum overlapping windows.
+- Compare a local metric to the same source interval, disconnect the network and confirm history remains usable. A recording link is not an offline replay. Do not promise full session or interactive heatmap archival.
+
+## 0.5 — Shopify as the sales authority
+
+- Start with a synthetic CSV adapter, then add read-only API ingestion. Use string identifiers scoped by shop, order and line. Track variant history, partial refunds, cancellations, checkout status and currency. Separate abandoned carts from incomplete checkouts.
+- Reconcile one product over seven closed days against a control export. Require 7/7 complete days and zero unexplained differences in minor units. Test duplicate imports, two variants in one order, delayed corrections and missing days.
+- Keep source rows separate from Matomo visit logs. Document retention, deletion and recovery for every new table.
+
+## 0.6–0.7 — Acquisition and advertising
+
+- Add GA4 and Search Console, then Meta Ads and Google Ads. Evaluate Bing, TikTok, Klaviyo and social sources against actual demand and cost.
+- Verify permissions, quotas, historical access and export options before each integration. Keep platform conversions distinct from confirmed orders. Report unattributed sales and reconcile spend by account, day and currency.
+
+## 0.8 — Profit and operations
+
+- Model historical costs, shipping, fees, tax, exchange rates and discounts. Suppress incomplete margins. Add channel profitability, CAC, ROAS and budgets with documented denominators.
+- Capture inventory and price history before forecasting demand, lead times and reorder quantities. Backtest forecasts against later periods.
+
+## 0.9 — Journeys and customers
+
+- Deliver basket analysis, repeat purchase intervals, cohorts, retention, CLV and churn estimates. Compare predictions against held-out periods.
+- Require ordered consented events for session paths and funnels. Count the first product view once, preserve returns, distinguish immediate and later steps, and isolate unknown outcomes. Validate purchases of other products and orders without observed views.
+- Never infer individual routes from aggregate reports. Require observed visibility for impressions. Suppress anomaly alerts during ingestion failures. Evaluate local recording and experiments separately if existing exports fall short.
+
+## 1.0 — Release criteria
+
+Maintain a report-by-report parity checklist with definitions, examples and acceptance tests. Include saved segments, alerts, assignments, follow-up measurements, exports, audit history and access controls. Validate upgrades, restore, rollback, quota exhaustion and interrupted imports. Compare two closed weeks and a month-end before retiring any existing workflow. Publish compatibility, unresolved gaps and operating costs. Keep optional local AI and MCP access behind explicit permissions.

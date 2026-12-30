@@ -9,7 +9,7 @@ class Daily extends \Piwik\Widget\Widget
     public static function configure(WidgetConfig $config)
     {
         $config->setCategoryId('General_Ecommerce');
-        $config->setName('ShopLocal — последни 30 реда');
+        $config->setName('ShopLocal — latest 30 rows');
     }
 
     public function render()
@@ -18,9 +18,9 @@ class Daily extends \Piwik\Widget\Widget
         \Piwik\Piwik::checkUserHasViewAccess($site);
         $rows = Db::fetchAll('SELECT day,product,currency,orders,net FROM '.ShopLocal::table().
             ' WHERE idsite=? ORDER BY day DESC,product,currency LIMIT 30', [$site]);
-        $html = '<p>Последни налични редове независимо от избрания период. Липсващ ред не означава нула.</p>
-            <table class="dataTable"><thead><tr><th>Дата</th><th>Продукт</th><th>Валута</th>
-            <th>Поръчки</th><th>Нетно в центове</th></tr></thead><tbody>';
+        $html = '<p>Latest snapshots across all dates. Missing rows do not imply zero sales.</p>
+            <table class="dataTable"><thead><tr><th>Date</th><th>Product</th><th>Currency</th>
+            <th>Orders</th><th>Net (minor units)</th></tr></thead><tbody>';
         foreach ($rows as $row) {
             $html .= '<tr>';
             foreach ($row as $value) {
