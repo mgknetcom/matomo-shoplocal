@@ -1,0 +1,5 @@
+<p>{{ 'ShopLocal_MarginNote'|translate }}</p>
+<table class="dataTable">
+<thead><tr>{% for key in ['General_Date','ShopLocal_Product','ShopLocal_Currency','ShopLocal_Lines','ShopLocal_Matched','ShopLocal_Net','ShopLocal_Contribution','ShopLocal_Rate'] %}<th>{{ key|translate }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in margins %}<tr>{% for value in row %}<td>{{ value ?? '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>

@@ -36,6 +36,8 @@ Give a shop owner one local Matomo interface for traffic, sales, marketing, prof
 
 ## 0.8 — Profit and operations
 
+- [x] Deliver a first contribution preview with historical line allocations, currency checks and suppression on incomplete or changed inputs. Further operational and forecasting work remains open.
+
 - Model historical costs, shipping, fees, tax, exchange rates and discounts. Suppress incomplete margins. Add channel profitability, CAC, ROAS and budgets with documented denominators.
 - Capture inventory and price history before forecasting demand, lead times and reorder quantities. Backtest forecasts against later periods.
 

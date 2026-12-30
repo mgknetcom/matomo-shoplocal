@@ -1,6 +1,12 @@
 {
     "ShopLocal": {
         "Daily": "ShopLocal — product sales",
+        "Margin": "ShopLocal — contribution margin",
+        "MarginNote": "Up to 500 product rows on complete Shopify days. Missing or changed costs suppress contribution. Rates require positive net sales.",
+        "Lines": "Lines",
+        "Matched": "Costed lines",
+        "Contribution": "Contribution (minor units)",
+        "Rate": "Margin",
         "Acquisition": "ShopLocal — acquisition reports",
         "ProviderDays": "Latest 60 provider reports. Dates use each provider’s time zone. Missing values are unknown.",
         "SyncShopify": "ShopLocal — sync Shopify daily",

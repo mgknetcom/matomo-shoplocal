@@ -2,7 +2,7 @@
     "name": "ShopLocal",
     "description": "Report local ecommerce sales, daily coverage and optional Microsoft Clarity traffic snapshots.",
     "license": "GPL-3.0+",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "require": {
         "matomo": ">=6.0.1,<7.0.0"
     },

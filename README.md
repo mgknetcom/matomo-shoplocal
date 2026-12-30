@@ -2,7 +2,7 @@
 
 A self-hosted ecommerce reporting plugin for Matomo On-Premise. Import daily sales snapshots on your own server and view them in Matomo without a new storefront tracker.
 
-**0.7.0 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.7.0) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+**0.8.0 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.8.0) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 Site administrators can filter product sales by Matomo period and product ID, export CSV and inspect import status. The report supports up to 366 days and 10,000 stored rows. Site viewers can read the latest 30 Clarity snapshots. The Clarity history and sales import status are independent of the dashboard period.
 
@@ -71,3 +71,15 @@ Open [local Matomo](http://127.0.0.1:18766/) as owner using ADMIN_PASSWORD from 
 ## License
 
 GNU General Public License version 3 or later (GPL-3.0-or-later). See [LICENSE](LICENSE). ShopLocal is an independent community project.
+
+## Contribution margin preview
+
+Site admins can select a period in Matomo and open **ShopLocal — contribution margin**. The report shows up to 500 date/product/currency groups for complete Shopify dates. Supply historical cost allocations from accounting in integer minor units with the [sample CSV header](tests/costs.csv). Use one line per order and line ID. From the Matomo root with a local copy of the sample file, run the following after importing the matching Shopify day.
+
+~~~sh
+php console shoplocal:costs 1 2024-01-08 < tests/costs.csv
+~~~
+
+Each successful file replaces that day's allocations. A currency mismatch, duplicate or unmatched line rolls back the batch. Enter explicit zeros for known zero costs. Omit lines with unknown costs. Supply historical cost of goods net of recoveries, shipping expense net of shipping income, payment fees, tax already included in the merchandise subtotal and allocated advertising expense. Only nonnegative allocations are supported. Advertising API totals are never allocated automatically.
+
+Contribution equals merchandise net sales less those five costs. The rate divides contribution by positive merchandise net sales. In the demo EUR 22.00 less EUR 13.00 yields EUR 9.00 or 40.91%. The USD line has no costs, so the widget suppresses its result. A mismatch in product, variant, gross, discount, refund or currency invalidates a cost match. Recheck all allocations after a correction. The result excludes overhead and is not net profit.

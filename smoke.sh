@@ -43,6 +43,15 @@ for source in ga4 gsc meta googleads; do
         exit 1
     fi
 done
+cost_day() {
+    docker compose exec -T --user www-data app php console shoplocal:costs 1 2024-01-08
+}
+cost_day < tests/costs.csv
+cost_day < tests/costs.csv
+if sed 's/,EUR,/,USD,/' tests/costs.csv | cost_day >/dev/null 2>&1; then
+    echo 'Accepted mismatched cost currency' >&2
+    exit 1
+fi
 python3 check_widget.py
 for source in meta googleads; do
     if docker compose exec -T --user www-data app php console shoplocal:report 1 "$source" 2024-01-09 < "tests/$source.json" >/dev/null 2>&1; then
@@ -50,3 +59,6 @@ for source in meta googleads; do
         exit 1
     fi
 done
+sed 's/,500$/,400/' tests/shopify.csv | shopify_day
+docker compose exec -T --user www-data app php -d display_errors=1 < tests/revised.php
+shopify_day < tests/shopify.csv

@@ -10,15 +10,11 @@ use Piwik\Site;
 
 final class Sales
 {
-    public static function read(): array
+    public static function period(): array
     {
         $request = Request::fromRequest();
         $site = $request->getIntegerParameter('idSite');
         Piwik::checkUserHasAdminAccess($site);
-        $product = $request->getStringParameter('product', '');
-        if ($product !== '' && !preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $product)) {
-            throw new \InvalidArgumentException('Invalid product');
-        }
         $period = Factory::makePeriodFromQueryParams(
             Site::getTimezoneFor($site),
             $request->getStringParameter('period', 'day'),
@@ -29,6 +25,17 @@ final class Sales
         $days = (new \DateTimeImmutable($start))->diff(new \DateTimeImmutable($end))->days + 1;
         if ($days > 366 || $start > $end) {
             throw new \InvalidArgumentException('Choose up to 366 days');
+        }
+        return [$site,$start,$end,$days];
+    }
+
+    public static function read(): array
+    {
+        [$site,$start,$end,$days] = self::period();
+        $request = Request::fromRequest();
+        $product = $request->getStringParameter('product', '');
+        if ($product !== '' && !preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $product)) {
+            throw new \InvalidArgumentException('Invalid product');
         }
         $args = [$site,$start,$end];
         $coverage = Db::fetchAll('SELECT day,status FROM ' . ShopLocal::coverage() .

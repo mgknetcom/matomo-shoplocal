@@ -1,0 +1,3 @@
+order_id,line_id,currency,cogs,shipping,fees,tax,ads
+90071992547409930,10,EUR,500,60,30,120,90
+90071992547409930,11,EUR,300,40,20,80,60

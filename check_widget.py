@@ -14,6 +14,7 @@ assert '<td>2200</td>' not in widget()
 assert 'Last write (UTC)' not in widget('sources')
 assert '2200' not in widget('exportCsv')
 assert 'sessions: 127' not in widget('acquisition')
+assert '40.91%' not in widget('margin','period=day&date=2024-01-08')
 page=client.open(url+'?module=Login').read().decode()
 nonce=re.search('id="login_form_nonce" value="([^"]+)',page)[1]
 password=dict(line.split('=',1) for line in Path('.env').read_text().splitlines() if '=' in line)['ADMIN_PASSWORD']
@@ -50,3 +51,7 @@ assert reports.count('spend: 12.340000')==1 and 'currency: EUR' in reports
 assert reports.count('spend: 3.200001')==1 and 'currency: USD' in reports
 assert 'account: 12345678901234567' in reports
 print('OK: ad account, currency and exact micros')
+margin=widget('margin','period=day&date=2024-01-08')
+assert '<td>900</td><td>40.91%</td>' in margin
+assert '<td>400</td><td>—</td><td>—</td>' in margin
+print('OK: EUR contribution, USD missing cost and rejected currency rollback')
