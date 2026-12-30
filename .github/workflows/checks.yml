@@ -10,7 +10,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          submodules: true
+      - run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD -- . ':!MatomoHide' ':!tools'
       - run: composer install --no-interaction --prefer-dist
       - run: composer lint
+      - run: bash package.sh && bash package.sh MatomoHide
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plugin-zips
+          path: dist/*.zip
+          retention-days: 14
       - run: bash start.sh --test
       - run: bash lab.sh start && bash lab.sh run && bash lab.sh check
