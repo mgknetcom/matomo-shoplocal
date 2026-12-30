@@ -5,7 +5,7 @@
         "Daily": "ShopLocal — product sales",
         "Batches": "Latest successful observations by observation or provider date",
         "Stale": "Last success over 48 hours ago",
-        "Gaps": "Missing report dates in the last 14 due days",
+        "Gaps": "Missing dates in the last 14 due days",
         "Records": "Records",
         "Stock": "ShopLocal — stock and replenishment",
         "StockNote": "Latest 500 rows in this period. Estimates need seven consecutive in-stock dates. Check inbound shipments before reordering.",

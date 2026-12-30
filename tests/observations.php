@@ -82,6 +82,28 @@ Piwik\Access::doAsSuperUser(function () {
         guardObservation(Observations::capture(1,'checkouts',static fn($vars)=>['data'=>['items'=>pageOf([])]])===0);
         guardObservation((int)Db::fetchOne('SELECT COUNT(*) FROM '.Observations::batches().
             ' WHERE idsite=1 AND records=0')===1);
+        // 22:30 UTC on Jan 14 is already Jan 15 at the Pilot site in Sofia.
+        Db::query('START TRANSACTION');
+        try {
+            $batch = 'INSERT INTO '.Observations::batches().' (idsite,source,day,captured_utc,records)
+                VALUES (?,?,?,UTC_TIMESTAMP(),0)';
+            foreach (Observations::SOURCES as $source) {
+                Db::query($batch,[1,$source,'2024-01-11']);
+                Db::query($batch,[1,$source,'2024-01-13']);
+                Db::query($batch,[2,$source,'2024-01-12']);
+            }
+            $instant = (new DateTimeImmutable('2024-01-14 22:30:00 UTC'))
+                ->setTimezone(new DateTimeZone(Piwik\Site::getTimezoneFor(1)));
+            $gaps = Collection::gaps(1,$instant);
+            foreach (Observations::SOURCES as $source) {
+                guardObservation($gaps[$source] === ['2024-01-12','2024-01-14']);
+            }
+            Db::query($batch,[1,'products','2023-12-01']);
+            $dates = Collection::gaps(1,$instant)['products'];
+            guardObservation(count($dates) === 12 && $dates[0] === '2024-01-01');
+        } finally {
+            Db::query('ROLLBACK');
+        }
         putenv('SHOPLOCAL_LOCATIONS_ENABLED_1=1');
         putenv('SHOPLOCAL_SHOPIFY_TOKEN_1');
         [$enabled,$missing]=Collection::config(1,'locations');

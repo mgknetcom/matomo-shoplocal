@@ -67,6 +67,8 @@ php console shoplocal:collect 1 returns --run
 
 Check the Sources widget for successful batch counts, including zero. Counts represent products, variants, checkouts or orders respectively. Detail lives in the Matomo database in prefixed shoplocal_observations and batch counts in shoplocal_batches. A complete rerun replaces that source and site date, including an empty result. Earlier days remain. Plan access restrictions, backups and retention before enabling collection. Disabling a flag leaves history intact.
 
+Sources lists missing capture dates for each of the four observations over the last 14 closed days in the site's timezone, starting with that source's first successful batch. An empty successful batch covers its date. If you pause collection, the skipped dates appear as gaps.
+
 Products and locations are point-in-time snapshots. Checkouts and returns query the previous seven days of updates within granted access. The same entity can recur across dates. Never sum snapshots across days. These observations do not adjust sales. Abandoned checkouts exclude carts that never reached checkout. The query omits contact details and recovery links. Treat identifiers as sensitive.
 
 A nested page beyond 30 collections per product, 20 locations per variant, 30 lines per checkout or 20 returns per order fails that batch to preserve the previous snapshot. Check failures daily. After a gap longer than seven days reconcile missing changes from provider exports.

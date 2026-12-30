@@ -184,10 +184,11 @@ final class Collection
         return $days;
     }
 
-    public static function gaps(int $site, \DateTimeImmutable $today): array
+    public static function gaps(int $site, \DateTimeImmutable $siteNow): array
     {
-        $end = $today->modify('-4 days');
-        $start = $end->modify('-13 days')->format('Y-m-d');
+        $reportEnd = $siteNow->setTimezone(new \DateTimeZone('UTC'))->modify('-4 days');
+        $observationEnd = $siteNow->modify('-1 day');
+        $start = $reportEnd->modify('-13 days')->format('Y-m-d');
         $known = Db::fetchAll(
             'SELECT source,day FROM ' . Observations::batches() . ' WHERE idsite=? AND day>=?
             UNION ALL SELECT source,day FROM ' . Reports::table() .
@@ -207,7 +208,11 @@ final class Collection
         $missing = [];
         foreach ($first as $row) {
             $source = $row['source'];
-            if (!in_array($source, [...Reports::SOURCES,...self::DETAILS], true)) {
+            if (in_array($source, Observations::SOURCES, true)) {
+                $end = $observationEnd;
+            } elseif (in_array($source, [...Reports::SOURCES,...self::DETAILS], true)) {
+                $end = $reportEnd;
+            } else {
                 continue;
             }
             for ($offset = 13; $offset >= 0; $offset--) {

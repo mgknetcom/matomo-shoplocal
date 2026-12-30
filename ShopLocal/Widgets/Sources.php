@@ -8,6 +8,7 @@ use Piwik\Plugins\ShopLocal\Collection;
 use Piwik\Plugins\ShopLocal\Catalog;
 use Piwik\Piwik;
 use Piwik\Request;
+use Piwik\Site;
 use Piwik\Plugins\ShopLocal\ShopLocal;
 use Piwik\Widget\WidgetConfig;
 
@@ -33,7 +34,7 @@ class Sources extends \Piwik\Widget\Widget
         $runs = Db::fetchAll('SELECT source,status,attempted_utc,success_utc FROM ' . Collection::table() .
             ' WHERE idsite=?', [$site]);
         $latest = array_column($runs, null, 'source');
-        $gaps = Collection::gaps($site, new \DateTimeImmutable('today', new \DateTimeZone('UTC')));
+        $gaps = Collection::gaps($site, new \DateTimeImmutable('now', new \DateTimeZone(Site::getTimezoneFor($site))));
         $sources = [];
         foreach (Collection::SOURCES as $name) {
             $sources[$name] = $latest[$name] ?? [];

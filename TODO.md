@@ -11,6 +11,7 @@ Checked items describe code and synthetic checks. **No production store or provi
 - [x] Add an [isolated Docker lab](README.md#automatic-docker-lab) with automatic plugin installation, activation, hourly synthetic imports and replay checks. Verify restart and missing plugin restoration locally.
 - [x] Implement optional Google token refresh and eligible Shopify client credential exchange. Test with synthetic responses and invalid hosts.
 - [x] Run all seven registered ShopLocal tasks through the Matomo scheduler command in the credential-free smoke lab.
+- [x] Show missed capture dates for all four Shopify observations in Sources. The local smoke suite checks zero-row coverage, gaps isolated by site and source, the 14-day limit and the store-local cutoff across UTC midnight.
 - [ ] Verify authorized accounts, quota behavior and unattended scheduling on staging. The lab generates sample data for all 34 sources and does not establish real data coverage.
 
 ## 0.12.2 collection checkpoint
@@ -36,7 +37,7 @@ Checked items describe code and synthetic checks. **No production store or provi
 - [x] Add four independently scheduled [Shopify observations](SHOPIFY.md#011-optional-daily-observations) for 11 automatic sources in total. Keep all four off by default.
 - [x] Store daily product URLs and collection membership, location stock, abandoned checkouts and updated orders with returns and refunds. Preserve successful empty counts. Test replay and incomplete responses with synthetic data.
 - [ ] Before enabling each stream, verify access, query cost, pagination and timezone on staging. Compare one product in multiple collections, one variant across locations, one recovered checkout and one partial refund against Shopify. Check the same IDs after a second run.
-- [ ] Add nested pagination, missed-day alerts, bounded historical recovery and retention controls. Keep checkout recovery and pre-checkout cart tracking separate.
+- [ ] Add nested pagination, notifications for missed capture dates, bounded historical recovery and retention controls. The Sources widget lists missed dates locally. Keep checkout recovery and pre-checkout cart tracking separate.
 
 ## P0 — Launch collection first
 
