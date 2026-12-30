@@ -17,7 +17,10 @@ function verify($condition)
 }
 
 $traffic = ['metricName' => 'Traffic','information' => [['totalSessionCount' => '42']]];
-verify(Clarity::parse(json_encode([$traffic])) === ['received',42]);
+$scroll = ['metricName'=>'Scroll Depth','information'=>[['averageScrollDepth'=>'43.2','url'=>'private','userId'=>123]]];
+$parsed = Clarity::parse(json_encode([$traffic,$scroll]));
+verify($parsed[0] === 'received' && $parsed[1] === 42);
+verify($parsed[2]['ScrollDepth'] === ['averageScrollDepth'=>'43.2']);
 $other = ['metricName' => 'Other','information' => array_fill(0, 999, [])];
 verify(Clarity::parse(json_encode([$traffic,$other])) === ['possibly_truncated',null]);
 Db::query('START TRANSACTION');

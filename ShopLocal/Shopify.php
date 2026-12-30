@@ -21,11 +21,15 @@ final class Shopify
 
     public static function csv($stream): array
     {
-        if (fgetcsv($stream, 0, ',', '"', '') !== self::HEADER) {
+        $header = fgetcsv($stream, 0, ',', '"', '');
+        if ($header !== self::HEADER && $header !== [...self::HEADER, 'quantity', 'current_quantity']) {
             throw new \InvalidArgumentException('Unexpected CSV header');
         }
         $rows = [];
         while (($row = fgetcsv($stream, 0, ',', '"', '')) !== false) {
+            if (count($row) !== count($header)) {
+                throw new \InvalidArgumentException('Unexpected line width');
+            }
             $rows[] = $row;
         }
         if (!$rows) {
@@ -40,7 +44,7 @@ final class Shopify
         $seen = [];
         $currencies = [];
         foreach ($rows as $row) {
-            if (count($row) !== 9 || $row[0] !== $day || !preg_match('/^[A-Z]{3}$/D', $row[5])) {
+            if (!in_array(count($row), [9,11], true) || $row[0] !== $day || !preg_match('/^[A-Z]{3}$/D', $row[5])) {
                 throw new \InvalidArgumentException('Invalid date or currency');
             }
             foreach (array_slice($row, 1, 4) as $id) {
@@ -52,6 +56,9 @@ final class Shopify
                 if (!preg_match('/^[0-9]{1,14}$/D', (string)$amount)) {
                     throw new \InvalidArgumentException('Expected integer minor units');
                 }
+            }
+            if (count($row) === 11 && ($row[9] > 2147483647 || $row[10] > $row[9])) {
+                throw new \InvalidArgumentException('Invalid quantities');
             }
             if (
                 isset($seen[$row[1]][$row[2]]) || ($currencies[$row[1]] ?? $row[5]) !== $row[5]
@@ -78,7 +85,10 @@ final class Shopify
             Db::query('DELETE FROM ' . ShopLocal::lines() . $where, $args);
             Db::query('DELETE FROM ' . ShopLocal::table() . $where, $args);
             foreach ($rows as $row) {
-                Db::query('INSERT INTO ' . ShopLocal::lines() . ' VALUES (?,?,?,?,?,?,?,?,?,?)', [$site,...$row]);
+                Db::query('INSERT INTO ' . ShopLocal::lines() .
+                    ' (idsite,day,order_id,line_id,product,variant,currency,gross,discount,refund,
+                     quantity,current_quantity)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', [$site,...array_pad($row, 11, null)]);
             }
             Db::query('INSERT INTO ' . ShopLocal::table() . ' (idsite,day,product,currency,orders,net,imported_at)
                 SELECT idsite,day,product,currency,COUNT(DISTINCT order_id),SUM(gross-discount-refund),UTC_TIMESTAMP()

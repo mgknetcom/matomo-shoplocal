@@ -1,0 +1,162 @@
+<?php
+
+namespace Piwik\Plugins\ShopLocal;
+
+use Piwik\Common;
+use Piwik\Db;
+use Piwik\Site;
+
+final class Collection
+{
+    public const SOURCES = ['catalog','shopify','clarity','ga4','gsc','googleads','meta'];
+
+    public static function table(): string
+    {
+        return Common::prefixTable('shoplocal_collection');
+    }
+
+    public static function install(): void
+    {
+        Catalog::install();
+        foreach (
+            [ShopLocal::lines() => ['quantity' => 'INT UNSIGNED','current_quantity' => 'INT UNSIGNED'],
+            ShopLocal::clarity() => ['metrics' => 'TEXT']] as $table => $columns
+        ) {
+            $existing = array_column(Db::fetchAll('SHOW COLUMNS FROM ' . $table), 'Field');
+            foreach ($columns as $name => $type) {
+                if (!in_array($name, $existing, true)) {
+                    Db::query("ALTER TABLE $table ADD COLUMN $name $type NULL");
+                }
+            }
+        }
+        Db::query('CREATE TABLE IF NOT EXISTS ' . self::table() . ' (
+            idsite INT UNSIGNED NOT NULL, source VARCHAR(16) NOT NULL, status VARCHAR(32) NOT NULL,
+            attempted_utc DATETIME NOT NULL, success_utc DATETIME NULL, PRIMARY KEY(idsite,source)
+        ) ENGINE=InnoDB');
+    }
+
+    public static function config(int $site, string $source): array
+    {
+        $prefix = $source === 'catalog' ? 'shopify' : $source;
+        $keys = match ($source) {
+            'catalog','shopify' => ['HOST','TOKEN'],
+            'clarity' => ['TOKEN'],
+            'googleads' => ['ID','TOKEN','DEVELOPER_TOKEN'],
+            default => ['ID','TOKEN'],
+        };
+        $missing = [];
+        foreach ($keys as $key) {
+            if (Reports::config($site, $prefix, $key) === '') {
+                $missing[] = 'SHOPLOCAL_' . strtoupper($prefix) . '_' . $key . '_' . $site;
+            }
+        }
+        $enabled = match ($source) {
+            'catalog' => (bool)(new MeasurableSettings($site))->syncCatalog->getValue(),
+            'shopify' => (bool)(new MeasurableSettings($site))->syncShopify->getValue(),
+            'clarity' => !$missing,
+            default => Reports::config($site, $source, 'ENABLED') === '1',
+        };
+        return [$enabled,$missing];
+    }
+
+    public static function collect(int $site, string $source): string
+    {
+        if (!in_array($source, self::SOURCES, true)) {
+            throw new \InvalidArgumentException('Unsupported source');
+        }
+        [$enabled,$missing] = self::config($site, $source);
+        if (!$enabled) {
+            return 'disabled';
+        }
+        $lock = 'shoplocal_' . md5(self::table() . ':' . $site . ':' . $source);
+        if (!Db::fetchOne('SELECT GET_LOCK(?,0)', [$lock])) {
+            return 'busy';
+        }
+        try {
+            Db::query('INSERT INTO ' . self::table() . ' (idsite,source,status,attempted_utc)
+                VALUES (?,?,"running",UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE
+                status="running",attempted_utc=UTC_TIMESTAMP()', [$site,$source]);
+            try {
+                $status = $missing ? 'missing_config' : self::execute($site, $source);
+            } catch (\Throwable $e) {
+                $status = 'failed';
+            }
+            Db::query(
+                'UPDATE ' . self::table() . ' SET status=?,
+                success_utc=IF(?="received",UTC_TIMESTAMP(),success_utc) WHERE idsite=? AND source=?',
+                [$status,$status,$site,$source]
+            );
+            return $status;
+        } finally {
+            Db::fetchOne('SELECT RELEASE_LOCK(?)', [$lock]);
+        }
+    }
+
+    private static function execute(int $site, string $source): string
+    {
+        if ($source === 'catalog') {
+            Catalog::capture($site);
+        } elseif ($source === 'clarity') {
+            $token = Reports::config($site, 'clarity', 'TOKEN');
+            return Clarity::run($site, static fn() => Clarity::fetch($token));
+        } elseif ($source === 'shopify') {
+            $today = new \DateTimeImmutable('today', new \DateTimeZone(Site::getTimezoneFor($site)));
+            foreach (self::orderDays($site, $today) as $day) {
+                try {
+                    Shopify::replace($site, $day, ShopifyApi::download($site, $day));
+                } catch (\Throwable $e) {
+                    Monitor::mark($site, $day, false);
+                    throw $e;
+                }
+            }
+        } else {
+            foreach (self::reportDays($site, $source) as $day) {
+                Reports::sync($site, $source, $day);
+            }
+        }
+        return 'received';
+    }
+
+    public static function orderDays(int $site, \DateTimeImmutable $today): array
+    {
+        $days = [];
+        for ($offset = 1; $offset <= 3; $offset++) {
+            $days[] = $today->modify("-$offset days")->format('Y-m-d');
+        }
+        $max = min(58, max(3, (int)Reports::config($site, 'shopify', 'BACKFILL')));
+        if ($max > 3) {
+            $done = Db::fetchAll('SELECT day FROM ' . Monitor::dates() .
+                ' WHERE idsite=? AND valid=1 AND day>=?', [$site,$today->modify("-$max days")->format('Y-m-d')]);
+            $known = array_column($done, 'day');
+            for ($offset = $max; $offset > 3 && count($days) < 6; $offset--) {
+                $day = $today->modify("-$offset days")->format('Y-m-d');
+                if (!in_array($day, $known, true)) {
+                    $days[] = $day;
+                }
+            }
+        }
+        return $days;
+    }
+
+    public static function reportDays(int $site, string $source): array
+    {
+        $today = new \DateTimeImmutable('today', new \DateTimeZone('UTC'));
+        $days = [$today->modify('-4 days')->format('Y-m-d')];
+        $max = min(90, max(4, (int)Reports::config($site, $source, 'BACKFILL')));
+        if ($max > 4) {
+            $done = Db::fetchAll(
+                'SELECT day FROM ' . Reports::table() .
+                ' WHERE idsite=? AND source=? AND status="received" AND day>=?',
+                [$site,$source,$today->modify("-$max days")->format('Y-m-d')]
+            );
+            $known = array_column($done, 'day');
+            for ($offset = 5; $offset <= $max && count($days) < 4; $offset++) {
+                $day = $today->modify("-$offset days")->format('Y-m-d');
+                if (!in_array($day, $known, true)) {
+                    $days[] = $day;
+                }
+            }
+        }
+        return $days;
+    }
+}

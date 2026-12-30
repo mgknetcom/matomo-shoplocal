@@ -2,9 +2,13 @@
 
 A self-hosted ecommerce reporting plugin for Matomo On-Premise. Import daily sales snapshots on your own server and view them in Matomo without a new storefront tracker.
 
-**0.9.2 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.9.2) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+**0.10.0 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.10.0) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 Site administrators can filter product sales by Matomo period and product ID, export CSV and inspect import status. The report supports up to 366 days and 10,000 stored rows. Site viewers can read the latest 30 Clarity snapshots. The Clarity history and sales import status are independent of the dashboard period.
+
+## Start collecting
+
+Follow the [launch checklist, data inventory and roadmap](TODO.md). Run `php console shoplocal:collect 1` under the scheduler identity to check flags and missing configuration without contacting a provider. The optional `--run` switch issues network requests for enabled sources. See [configuration names](collection.env.example). Never commit actual credentials.
 
 ## Operations and customer outlook
 
@@ -61,7 +65,7 @@ See the [Shopify setup and reconciliation guide](SHOPIFY.md) for normalized CSV,
 
 The daily Matomo task reads SHOPLOCAL_CLARITY_TOKEN_1 for site 1 from the scheduler process environment. Replace the numeric suffix per site. Supply tokens through your scheduler secret manager. Leave unset to disable requests. The demo does not forward tokens. Ensure the Matomo scheduler runs regularly in the configured environment with PHP cURL enabled.
 
-One request per configured site per UTC day reads the unsegmented Traffic totalSessionCount from the [Clarity API](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api). Use one site per project and account for other clients sharing quotas. The window ends at local request time in UTC and covers the previous 24 hours. Never sum overlapping windows. A pending attempt blocks retries until the next UTC day. Errors and possible truncation are stored without a count. Raw responses, URLs, tokens and recordings are excluded from the history. Offline tests use synthetic responses. A live project comparison is still pending.
+One request per configured site per UTC day reads the unsegmented Traffic totalSessionCount from the [Clarity API](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api). Use one site per project and account for other clients sharing quotas. Selected single-row numeric behavior metrics are retained when present. The window ends at local request time in UTC and covers the previous 24 hours. Never sum overlapping windows. A pending attempt blocks retries until the next UTC day. Errors and possible truncation are stored without a count. Raw responses, URLs, tokens and recordings are excluded from the history. Offline tests use synthetic responses. A live project comparison is still pending.
 
 Meta Ads and Google Ads daily totals are available in the acquisition preview. The development stack needs network access to download images. Matomo itself has independent network settings.
 

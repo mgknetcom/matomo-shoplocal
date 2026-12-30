@@ -7,7 +7,7 @@ require 'core/bootstrap.php';
 Piwik\Plugin\Manager::getInstance()->loadActivatedPlugins();
 Piwik\Access::doAsSuperUser(function () {
     $settings = Piwik\Plugins\SitesManager\API::getInstance()->getSiteSettings(1);
-    if (!str_contains(json_encode($settings), 'sync_shopify')) {
+    if (!str_contains(json_encode($settings), "sync_shopify") || !str_contains(json_encode($settings), "sync_catalog")) {
         throw new RuntimeException('Missing Shopify admin setting');
     }
     echo "Shopify site controls registered\n";

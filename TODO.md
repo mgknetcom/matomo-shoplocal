@@ -1,0 +1,99 @@
+# ShopLocal collection plan and launch checklist
+
+**Status as of 2026-12-30 · 0.10.0 preview · Matomo On-Premise 6.0.1 and MariaDB 11.4.14**
+
+Start recording observations that cannot be reconstructed later. Keep the existing analytics and store integrations running while ShopLocal is verified. One dedicated Matomo site per shop, one authoritative writer for each data stream. No mandatory ShopLocal subscription. Hardware, staff time, backups, provider quotas and any optional cloud export costs still count.
+
+Checked items describe code and synthetic checks. **No production store or provider has been connected or reconciled in this project.** Installing the ZIP alone does not collect data. The demo has no provider credentials. Keep this file current when changing a source, release or readiness decision.
+
+## P0 — Launch collection first
+
+1. [ ] Install the [release ZIP](https://github.com/mgknetcom/shoplocal/releases) on staging. Follow [installation and rollback](README.md#install-on-a-test-server). Back up the entire database and application files, restore into a separate instance, check site isolation and test both admin and viewer permissions. Use a dedicated store site and its local timezone.
+2. [ ] Inventory existing storefront tags, customer consent, order keys, upstream exports and earliest available dates. Confirm whether GA4 event export already exists. Preserve available history before providers expire it. Avoid adding duplicate page, cart or purchase tags.
+3. [ ] Set up a reliable server-side Matomo scheduler with PHP cURL, a trusted CA store, accurate clock and the same environment as the manual check. Provision only read access. Use [collection.env.example](collection.env.example) as a list of variable names. Supply values through the scheduler secret manager, outside Git, the web root and the plugin. Change suffix 1 to the actual numeric site ID. The example is not loaded automatically. Never paste secrets into issues or test fixtures.
+4. [ ] Enable the Shopify catalog checkbox first, then orders in Matomo site settings. Both use the same host and token. Enable Clarity by providing its token. Enable remaining sources individually with their ENABLED variable set to 1. Check account identity and quota before enabling backfill. Run the commands below from the Matomo root as the scheduler user.
+5. [ ] Start with one source at a time. Compare a sample against its original interface. Add **ShopLocal — import status**, **observed Shopify catalog**, **Clarity history**, **acquisition reports** and **operations overview** from the widget picker. Confirm that the last successful run changes again without a manual command after the next scheduled cycle.
+6. [ ] Record the first trustworthy date for each source, store timezone, last successful check, quota, account owner, token rotation method, archive location, retention and deletion owner in a private operations log. Keep account identifiers and credentials out of this public file.
+
+~~~sh
+# Check flags and missing variables locally. No network request or authentication test.
+php console shoplocal:collect 1
+
+# Explicit network reads after enabling these sources. Start with one.
+php console shoplocal:collect 1 catalog --run
+php console shoplocal:collect 1 clarity --run
+php console shoplocal:collect 1 shopify --run
+
+# Collect all enabled sources once. Do not schedule this alongside the same Matomo tasks.
+php console shoplocal:collect 1 --run
+
+# Example command for the regular Matomo scheduler, invoked hourly by the host.
+php console scheduled-tasks:run
+~~~
+
+If Matomo already runs scheduled tasks via its archiver, give that process the environment instead of adding a second runner. The demo Compose stack is disposable and does not inject production credentials. The command checks for presence only. A real request can still fail due to permissions, expired tokens, provider schema or limits. No enabled sources returns an error on --run. A busy collector means another run holds the site/source lock.
+
+## What is actually collected
+
+| Priority and source | Implemented and stored locally | Remaining gap and first check |
+|---|---|---|
+| P0 Shopify catalog | Optional daily [productVariants](https://shopify.dev/docs/api/admin-graphql/latest/queries/productVariants) snapshot. Site date, capture UTC, product and variant IDs, titles, SKU, handle, publication status, shop currency, price, compare-at price and nullable aggregate stock. | Compare three variants including untracked stock. Verify shop and permissions. Missing past snapshots are unrecoverable without another source. No location stock, collections, redirects or certified closing balance yet. |
+| P0 Shopify orders | Read-only GraphQL or normalized CSV. Order date, order/line/product/variant IDs, gross, allocated discount, refund and currency. API now captures quantity and currentQuantity. Product summaries count distinct confirmed orders. | Validate line refunds, taxes, edits, deleted products, test orders, cancelled and fully refunded orders. No checkout lifecycle, order status history, transaction fees or independent refund event timeline. [Shopify details](SHOPIFY.md). |
+| P0 Microsoft Clarity | One trailing 24-hour attempt per UTC day. Traffic session count and permitted numeric fields from supported single-row groups, including scroll, engagement and click diagnostics when returned. UTC start, end and result stored. | Compare the same rolling interval. Verify actual field names, missing fields and possible truncation. No raw URLs, individual recordings or interactive maps. Do not add overlapping windows. [Export constraints](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api). |
+| P0 Ordered actions | JSON only. Session pseudonym, ordered actions, product/page slug and order reference. Exact duplicate event keys collapse on input. No storefront script is installed. | Highest missing behavioral input. Secure a consented source with sequence, time, session, product, variant and order key. Add channel, device, entry, list, visibility, position, internal search, active time and end confidence. Aggregates cannot recover paths. |
+| P1 GA4 | Daily unsegmented sessions and screen/page views from runReport or JSON. | Validate property timezone and scopes. Add event, channel, device, landing page, item and ecommerce breakdowns. Assess existing raw event export separately. No automatic BigQuery billing. |
+| P1 Search Console | Daily final web clicks, impressions, average position and calculated CTR. | Compare Pacific dates. Add paginated query × page, device and country rows with privacy controls. Never assign a search query to an individual order. |
+| P1 Meta and Google Ads | One account per source and site. Daily account ID, currency, spend with six decimals, clicks and impressions. | Match provider dates and currency. Add campaign/ad/creative/product detail, budgets, attributed conversions and explicit attribution windows. Never sum provider conversions as sales. [Source guide](PROVIDERS.md). |
+| P1 Inventory planning | CSV for certified closing stock, price, units sold, lead time and supplier minimum. | Catalog observations stay separate. Define a reliable stock cutoff, returns, incoming stock and stockout rules before deriving replenishment from automatic feeds. |
+| P1 Finance | CSV by order and line for historical COGS, shipping, fees, tax and allocated ads. | Add accounting imports, exchange rates and cost validity. Reconcile one product through returns and changed orders. Missing costs must hide margins. |
+| P1 Customers | CSV order-to-pseudonym mapping. Cohorts and forecasts are calculated from linked sales. | Define consent, erasure and upstream stable pseudonyms. No email, IP or approximate-time joins. Prove coverage before customer forecasts. |
+| P2 Other providers | No active connectors for WooCommerce, Bing, TikTok, Klaviyo, Facebook/Instagram organic, YouTube or ERP. | Evaluate permissions, free quotas, data granularity, history, terms and a CSV fallback before building each adapter. |
+
+## Storage and recovery
+
+All table names use the Matomo prefix followed by shoplocal_. Local data survives plugin updates when the database is retained. Include these tables in backup and restore checks.
+
+| Tables | Grain and behavior |
+|---|---|
+| catalog | One variant per site-local observation day. A second successful same-day read replaces that snapshot. All pages are fetched before replacement. Prices are decimal currency amounts. Null and negative stock remain distinct from zero. The first page time approximates capture time. |
+| lines, daily, coverage, shopify_dates | Sales lines and product totals in integer minor units, declared daily coverage and verified Shopify dates. One complete replacement per site date. Legacy rows may need reimport. A failed API refresh invalidates verification. |
+| reports, clarity | Provider totals and status by date, rolling Clarity windows separately. No raw provider payload archive. Missing or truncated data must remain unknown. |
+| inventory, costs, customers, sessions | Explicit operational imports. Read [formats and assumptions](OPERATIONS.md) before importing. Keep private customer mappings and event IDs out of logs. |
+| collection, alerts | Latest collector attempt and last successful completion per site/source, plus active local alerts. A collector success is not a completeness certificate. Older command-specific imports do not update this attempt ledger. |
+
+- [x] Per-source locks, explicit no-network configuration check and manual collection. Last success survives a failed attempt. No tokens in the status table.
+- [x] Shopify refreshes three closed store dates. Optional SHOPLOCAL_SHOPIFY_BACKFILL_1 extends the search up to 58 dates and selects at most three additional missing dates per run, oldest first. Use normalized CSV for older history. No automatic 210-day history is promised.
+- [x] GA4, GSC, Meta and Google Ads request UTC minus four days as the provider date label. Set the corresponding BACKFILL variable up to 90 to request at most three additional missing dates per run, newest first. Respect different provider calendars. Re-run a specific date with shoplocal:report when corrections arrive.
+- [x] Catalog uses up to 250 pages of 100 variants. Incomplete pages, duplicate variants, empty results or pagination failures preserve the previous snapshot. Identifier strings remain intact.
+- [ ] Add persistent job history, per-page checkpoints, quota-aware retry with jitter, token renewal, a dead-letter queue and late correction tracking. A failed date currently stops that source for this run. Repeated failures can block older backfills. Clarity only attempts once per UTC day even on failure. The [provider](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api) offers a limited rolling lookback, not arbitrary archive recovery.
+- [ ] Add stale-source alerts, missed-scheduler detection, inventory count anomaly checks, per-field coverage and source-specific row counts. Confirm a failed import never presents zero sales.
+- [ ] Automate retention, erasure and orphan cleanup including backups. Verify credential rotation, privacy opt-out, multi-store and restricted-role isolation. Measure growth and document recovery time.
+
+## Evidence required before relying on the data
+
+- [x] Synthetic checks cover clean installation, schema upgrades in the local demo, repeated batches, two variants in one order, corrections, partial refunds, currencies, incomplete days, stock gaps, journey outcomes, buyer cohorts, forecast holdout and alert suppression. Run composer lint, bash start.sh and bash smoke.sh on a disposable checkout. See [CI](https://github.com/mgknetcom/shoplocal/actions).
+- [x] Collection fixtures exercise a two-page catalog, string IDs, null and negative stock, failed second page, repeated import, quantity fields, Clarity numeric filtering, disabled credentials and bounded gap selection.
+- [ ] One real product, seven closed store dates. Require 7/7 verified dates and zero unexplained differences in distinct orders, quantities, discounts, refunds and net minor units by currency. Repeat after a late adjustment and replay.
+- [ ] Compare every enabled provider to its source at the same scope and time. Simulate downtime and expired credentials. Verify the last trusted data offline. Restore the complete plugin on a second staging instance.
+- [ ] Run parallel reports for two closed weeks and a month-end. Inventory every old report, filter, export, definition, sample, expected result and unresolved discrepancy. Do not retire the existing workflow until every required row has evidence.
+
+## Roadmap and decision history
+
+| Milestone | Delivered or remaining work |
+|---|---|
+| 0.2–0.4 | Local ZIP, migrations, daily products, admin CSV, coverage, Clarity history. |
+| 0.5–0.7 | Shopify sales and daily GA4, GSC and ad totals. Live verification remains open. |
+| 0.8–0.9.2 | Contribution margin, stock, price history, seven-day replenishment, basket pairs, journeys, observed cohorts, 90-day forecasts, overview and local alerts. Several inputs remain manual. |
+| 0.10 | Collection preview in this release. Remaining Data Sources Manager work includes secure connect/disconnect, OAuth rotation, UI test/sync controls, schedules, history and retries. |
+| 0.11 | Shopify quantities and catalog started early. Complete collection history, per-location stock, product URLs, returns, abandoned carts versus incomplete checkouts and historical order approval. |
+| 0.12 | GA4, Search Console and Clarity breakdowns. Prioritize event preservation and consent tests before any new tracking. |
+| 0.13 | Marketing attribution, CAC, ROAS, MER, channel profit and budget comparisons with documented denominators. |
+| 0.14 | Journey V2–V5. First-view paths, two-sided branching, reverse purchase analysis, visibility, alternatives and comparable control periods. |
+| 0.15 | Customer and product intelligence. Retention, RFM, CLV validation, ABC/XYZ, bundles, pricing and discount analysis. |
+| 0.16 | Profit, currency conversion, inbound inventory, seasonality and demand backtesting. |
+| 0.17 | Full navigation, interactive charts, common filters, saved views and localization. |
+| 0.18 | Alert rules, owners, deadlines, baseline, remeasurement, audit trail and opt-in notifications. |
+| 0.19 | Optional local AI and MCP with scoped permissions and no mandatory external model. |
+| 0.20–1.0 | Load tests, compatibility, restore and rollback, Marketplace review, parity sign-off and documented operating costs. |
+
+[Original milestones](ROADMAP.md) · [Runbook](README.md) · [Shopify](SHOPIFY.md) · [Provider APIs](PROVIDERS.md) · [Operations](OPERATIONS.md) · [Tests](tests/)

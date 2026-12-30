@@ -1,5 +1,7 @@
 # ShopLocal development plan
 
+See [TODO.md](TODO.md) for the current collection launch checklist, implementation status and outstanding milestones through 1.0.
+
 ## Objective
 
 Give a shop owner one local Matomo interface for traffic, sales, marketing, profitability and operations. Target zero mandatory incremental subscription fees on existing hardware. Track maintenance hours, storage, backups, electricity and source fees separately. Prefer a documented CSV fallback when a provider requires a paid connector. Never enable billing automatically.

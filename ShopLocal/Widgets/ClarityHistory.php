@@ -20,8 +20,12 @@ class ClarityHistory extends \Piwik\Widget\Widget
     {
         $site = Request::fromRequest()->getIntegerParameter('idSite');
         Piwik::checkUserHasViewAccess($site);
-        $rows = Db::fetchAll('SELECT start_utc,end_utc,status,sessions FROM ' . ShopLocal::clarity() .
+        $rows = Db::fetchAll('SELECT start_utc,end_utc,status,sessions,metrics FROM ' . ShopLocal::clarity() .
             ' WHERE idsite=? ORDER BY run_day DESC LIMIT 30', [$site]);
+        foreach ($rows as &$row) {
+            $row['metrics'] = json_decode($row['metrics'] ?? '{}', true);
+        }
+        unset($row);
         return $this->renderTemplate('clarityHistory', ['history' => $rows]);
     }
 }

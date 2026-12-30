@@ -16,6 +16,7 @@ function connection($items)
 
 $start = new DateTimeImmutable('2024-01-08', new DateTimeZone('Europe/Sofia'));
 $line = [
+    'quantity' => 3, 'currentQuantity' => 2,
     'id' => 'gid://shopify/LineItem/10',
     'product' => ['id' => 'gid://shopify/Product/11'],
     'variant' => ['id' => 'gid://shopify/ProductVariant/12'],
@@ -44,7 +45,7 @@ function runPages($order)
         return ['data' => ['orders' => $page]];
     });
 }
-if (runPages($order) !== [['2024-01-08','90071992547409930','10','11','12','EUR',2005,250,500]]) {
+if (runPages($order) !== [['2024-01-08','90071992547409930','10','11','12','EUR',2005,250,500,3,2]]) {
     throw new RuntimeException('Unexpected Shopify amounts');
 }
 foreach (['test' => true,'cancelledAt' => '2024-01-08','displayFinancialStatus' => 'PENDING'] as $key => $value) {

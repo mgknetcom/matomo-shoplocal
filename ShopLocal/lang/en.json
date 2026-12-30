@@ -96,6 +96,23 @@
         "SingleRecent": "One order · recent",
         "SingleEarlier": "One order · earlier",
         "RepeatRecent": "Repeat · recent",
-        "RepeatEarlier": "Repeat · earlier"
+        "RepeatEarlier": "Repeat · earlier",
+        "SyncCatalog": "ShopLocal — capture Shopify catalog daily",
+        "CatalogHelp": "Save observed variant prices, product handles, SKUs and stock. Requires read-only Shopify credentials on the scheduler.",
+        "Source": "Source",
+        "Attempt": "Last attempt UTC",
+        "Success": "Last successful run UTC",
+        "Snapshot": "Latest catalog observation (UTC) · variants",
+        "NoRun": "No recorded run",
+        "Runs": "Scheduled and shoplocal:collect attempts. Check configuration from the scheduler environment.",
+        "Additional": "Numeric aggregates",
+        "Sku": "SKU",
+        "Title": "Product title",
+        "VariantTitle": "Variant title",
+        "Catalog": "ShopLocal — observed Shopify catalog",
+        "PriceAmount": "Price",
+        "ComparePrice": "Compare at",
+        "CatalogNote": "Latest 500 observations within the selected period. Stock is the observed Shopify quantity, not a certified closing balance.",
+        "Captured": "Captured UTC"
     }
 }

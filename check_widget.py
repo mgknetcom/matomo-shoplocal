@@ -20,6 +20,7 @@ assert 'Return views' not in widget('productJourney','period=day&date=2024-01-18
 assert 'Unlinked orders:' not in widget('cohorts','period=range&date=2024-01-08,2024-01-14')
 assert 'Verified dates' not in widget('overview','period=day&date=2024-01-14')
 assert 'Expected net per buyer' not in widget('outlook','period=day&date=2024-01-14')
+assert 'Latest 500 observations' not in widget('catalogHistory')
 page=client.open(url+'?module=Login').read().decode()
 nonce=re.search('id="login_form_nonce" value="([^"]+)',page)[1]
 password=dict(line.split('=',1) for line in Path('.env').read_text().splitlines() if '=' in line)['ADMIN_PASSWORD']
@@ -85,3 +86,7 @@ assert '<td>2800</td>' in overview and 'ShopLocal_' not in overview
 outlook=widget('outlook','period=day&date=2024-01-14')
 assert '7/210' in outlook and 'Unlinked orders: 5' in outlook and 'Repeat · recent' in outlook
 print('OK: admin-only overview, customer segments and data gap warnings')
+
+assert 'Latest 500 observations' in widget('catalogHistory')
+assert 'Last successful run UTC' in widget('sources')
+print('OK: catalog and collection health widgets')

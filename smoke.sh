@@ -77,3 +77,5 @@ if docker compose exec -T --user www-data app php console shoplocal:shopify 1 20
     exit 1
 fi
 docker compose exec -T --user www-data app php console scheduled-tasks:run 'Piwik\Plugins\ShopLocal\Tasks.refreshAlerts'
+docker compose exec -T --user www-data app php console shoplocal:collect 1
+docker compose exec -T --user www-data app php -d display_errors=1 < tests/collection.php

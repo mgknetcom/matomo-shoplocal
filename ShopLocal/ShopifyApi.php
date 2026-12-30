@@ -14,7 +14,7 @@ query ShopLocal($filter: String!, $cursor: String) {
       lineItems(first: 30) {
         pageInfo { hasNextPage }
         nodes {
-          id product { id } variant { id }
+          id quantity currentQuantity product { id } variant { id }
           originalTotalSet { shopMoney { amount currencyCode } }
           discountAllocations { allocatedAmountSet { shopMoney { amount currencyCode } } }
         }
@@ -32,6 +32,15 @@ GRAPHQL;
 
     public static function download(int $site, string $day): array
     {
+        [$start,$end] = Shopify::bounds($site, $day);
+        if ($start->getTimestamp() < time() - 59 * 86400) {
+            throw new \RuntimeException('Use CSV for older dates');
+        }
+        return self::pages($start, $end, static fn($variables) => self::query($site, self::QUERY, $variables));
+    }
+
+    public static function query(int $site, string $query, array $variables): array
+    {
         $host = getenv('SHOPLOCAL_SHOPIFY_HOST_' . $site);
         $token = getenv('SHOPLOCAL_SHOPIFY_TOKEN_' . $site);
         if (
@@ -40,37 +49,31 @@ GRAPHQL;
         ) {
             throw new \RuntimeException('Missing or invalid server-side Shopify configuration');
         }
-        [$start,$end] = Shopify::bounds($site, $day);
-        if ($start->getTimestamp() < time() - 59 * 86400) {
-            throw new \RuntimeException('Use CSV for older dates');
+        $ch = curl_init('https://' . $host . '/admin/api/2026-10/graphql.json');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode(
+                ['query' => $query,'variables' => $variables],
+                JSON_THROW_ON_ERROR
+            ),
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json','X-Shopify-Access-Token: ' . $token],
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
+            CURLOPT_TIMEOUT => 35, CURLOPT_CONNECTTIMEOUT => 5,
+        ]);
+        $body = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        if ($code !== 200 || !is_string($body)) {
+            throw new \RuntimeException('Shopify request failed (HTTP ' . $code . ')');
         }
-        return self::pages($start, $end, static function ($variables) use ($host, $token) {
-            $ch = curl_init('https://' . $host . '/admin/api/2026-10/graphql.json');
-            curl_setopt_array($ch, [
-                CURLOPT_POST => true,
-                CURLOPT_POSTFIELDS => json_encode(
-                    ['query' => self::QUERY,'variables' => $variables],
-                    JSON_THROW_ON_ERROR
-                ),
-                CURLOPT_HTTPHEADER => ['Content-Type: application/json','X-Shopify-Access-Token: ' . $token],
-                CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
-                CURLOPT_TIMEOUT => 35, CURLOPT_CONNECTTIMEOUT => 5,
-            ]);
-            $body = curl_exec($ch);
-            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            if ($code !== 200 || !is_string($body)) {
-                throw new \RuntimeException('Shopify request failed (HTTP ' . $code . ')');
-            }
-            $response = json_decode($body, true, 64, JSON_THROW_ON_ERROR);
-            $cost = $response['extensions']['cost'] ?? [];
-            $throttle = $cost['throttleStatus'] ?? [];
-            $rate = (float)($throttle['restoreRate'] ?? 0);
-            $need = ($cost['requestedQueryCost'] ?? 0) - ($throttle['currentlyAvailable'] ?? 0);
-            if ($rate > 0 && $need > 0 && empty($response['errors'])) {
-                sleep(min(15, (int)ceil($need / $rate)));
-            }
-            return $response;
-        });
+        $response = json_decode($body, true, 64, JSON_THROW_ON_ERROR);
+        $cost = $response['extensions']['cost'] ?? [];
+        $throttle = $cost['throttleStatus'] ?? [];
+        $rate = (float)($throttle['restoreRate'] ?? 0);
+        $need = ($cost['requestedQueryCost'] ?? 0) - ($throttle['currentlyAvailable'] ?? 0);
+        if ($rate > 0 && $need > 0 && empty($response['errors'])) {
+            sleep(min(15, (int)ceil($need / $rate)));
+        }
+        return $response;
     }
 
     private static function nodes(array $connection): array
@@ -124,8 +127,12 @@ GRAPHQL;
             foreach ($line['discountAllocations'] as $allocation) {
                 $discount += self::amount($allocation['allocatedAmountSet'], $currency);
             }
+            if (!is_int($line['quantity'] ?? null) || !is_int($line['currentQuantity'] ?? null)) {
+                throw new \RuntimeException('Missing line quantities');
+            }
             $lines[$key] = [$day,$orderId,$key,self::id($line['product']['id'], 'Product'),
-                self::id($line['variant']['id'], 'ProductVariant'),$currency,$gross,$discount,0];
+                self::id($line['variant']['id'], 'ProductVariant'),$currency,$gross,$discount,0,
+                $line['quantity'],$line['currentQuantity']];
             $remaining -= $gross - $discount;
         }
         foreach ($order['refunds'] as $refund) {

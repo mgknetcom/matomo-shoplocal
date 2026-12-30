@@ -32,7 +32,7 @@ function sale($buyer, $age, $amount)
 {
     global $site;
     $order = "$buyer-$age";
-    Db::query('INSERT INTO ' . ShopLocal::lines() . ' VALUES (?,?,?,1,"X","V","EUR",?,0,0)',
+    Db::query('INSERT INTO ' . ShopLocal::lines() . ' VALUES (?,?,?,1,"X","V","EUR",?,0,0,NULL,NULL)',
         [$site,dayAgo($age),$order,$amount]);
     Db::query('INSERT INTO ' . Customers::table() . ' VALUES (?,?,UNHEX(?))',
         [$site,$order,str_pad(dechex($buyer), 64, '0', STR_PAD_LEFT)]);

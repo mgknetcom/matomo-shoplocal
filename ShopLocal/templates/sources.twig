@@ -6,3 +6,12 @@
 {% else %}
     <p>{{ 'ShopLocal_NoSales'|translate }}</p>
 {% endif %}
+<p>{{ 'ShopLocal_Runs'|translate }}</p>
+<table class="dataTable">
+<thead><tr>{% for field in ['Source','Status','Attempt','Success'] %}<th>{{ ('ShopLocal_' ~ field)|translate }}</th>{% endfor %}</tr></thead>
+<tbody>{% for name, run in sources %}
+<tr><td>{{ name }}</td><td>{{ run.status ?? 'ShopLocal_NoRun'|translate }}</td>
+<td>{{ run.attempted_utc ?? '—' }}</td><td>{{ run.success_utc ?? '—' }}</td></tr>
+{% endfor %}</tbody>
+</table>
+<p>{{ 'ShopLocal_Snapshot'|translate }}: {{ catalog.captured ?? '—' }} · {{ catalog.variants }}</p>

@@ -6,7 +6,15 @@ use Piwik\Db;
 
 final class Clarity
 {
-    // Only the unsegmented Traffic metric is retained. Never persist URLs or raw responses.
+    // Retain numeric aggregates only. Exclude all page, title, visitor and URL breakdowns.
+    private const METRICS = ['Traffic','ScrollDepth','EngagementTime','DeadClickCount','RageClickCount',
+        'QuickbackClick','QuickBackClick','ExcessiveScroll','ScriptErrorCount','ErrorClickCount','LowScrollDepth'];
+
+    private const FIELDS = ['totalSessionCount','totalBotSessionCount','distantUserCount','distinctUserCount',
+        'pagesPerSessionPercentage','averageScrollDepth','averageTime','totalTime','activeTime','averageActiveTime',
+        'sessionsCount','sessionsWithMetricPercentage','sessionsWithMetricCount','pagesViews','pageViews',
+        'subTotal','totalCount','percentage','count','average','averageTimeSpent','averageEngagementTime'];
+
     public static function parse(string $json): array
     {
         $metrics = json_decode($json, false, 32, JSON_THROW_ON_ERROR);
@@ -14,13 +22,25 @@ final class Clarity
             throw new \UnexpectedValueException('Expected metric list');
         }
         $total = null;
+        $extra = [];
         $count = 0;
         foreach ($metrics as $metric) {
             if (!is_array($metric->information ?? null)) {
                 throw new \UnexpectedValueException('Invalid information');
             }
             $count += count($metric->information);
-            if (($metric->metricName ?? null) !== 'Traffic') {
+            $name = str_replace(' ', '', $metric->metricName ?? '');
+            if (in_array($name, self::METRICS, true) && count($metric->information) === 1) {
+                foreach ($metric->information[0] as $key => $value) {
+                    if (
+                        in_array($key, self::FIELDS, true) && is_numeric($value)
+                        && preg_match('/^-?[0-9]{1,18}(?:\.[0-9]{1,18})?$/D', (string)$value)
+                    ) {
+                        $extra[$name][$key] = (string)$value;
+                    }
+                }
+            }
+            if ($name !== 'Traffic') {
                 continue;
             }
             $value = $metric->information[0]->totalSessionCount ?? null;
@@ -39,7 +59,7 @@ final class Clarity
         if ($total === null) {
             throw new \UnexpectedValueException('Missing Traffic metric');
         }
-        return ['received', $total];
+        return ['received', $total, $extra];
     }
 
     public static function fetch(string $token): array
@@ -61,7 +81,7 @@ final class Clarity
         return self::parse($body);
     }
 
-    public static function run(int $site, callable $fetch): void
+    public static function run(int $site, callable $fetch): string
     {
         $now = time();
         $day = gmdate('Y-m-d', $now);
@@ -73,17 +93,21 @@ final class Clarity
             [$site,$day,gmdate($format, $now - 86400),gmdate($format, $now),'pending']
         );
         if (!Db::get()->rowCount($result)) {
-            return;
+            $prior = Db::fetchOne('SELECT status FROM ' . ShopLocal::clarity() .
+                ' WHERE idsite=? AND run_day=?', [$site,$day]);
+            return $prior === 'received' ? 'already_received' : (string)$prior;
         }
         try {
-            [$status,$sessions] = $fetch();
+            [$status,$sessions,$extra] = array_pad($fetch(), 3, null);
         } catch (\Throwable $e) {
             $status = 'import_error';
             $sessions = null;
+            $extra = null;
         }
         Db::query(
-            'UPDATE ' . ShopLocal::clarity() . ' SET status=?,sessions=? WHERE idsite=? AND run_day=?',
-            [$status,$sessions,$site,$day]
+            'UPDATE ' . ShopLocal::clarity() . ' SET status=?,sessions=?,metrics=? WHERE idsite=? AND run_day=?',
+            [$status,$sessions,$extra === null ? null : json_encode($extra, JSON_THROW_ON_ERROR),$site,$day]
         );
+        return $status;
     }
 }

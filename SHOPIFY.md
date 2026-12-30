@@ -37,3 +37,9 @@ Original line totals minus allocated discounts and [line refund subtotals](https
 The preview uses Admin GraphQL 2026-10, three orders per page, at most 501 pages, 30 lines per order and 30 lines per refund. It supports EUR, USD, GBP, BGN, CAD, AUD, CHF, RON and PLN. The API lookback is limited to 59 elapsed days. Use CSV for older history. GraphQL responses are held in memory during the import. Only order, line, product and variant IDs, day, currency and amounts persist in the prefixed shoplocal_lines table. Protect backups and define retention before production use.
 
 Live authentication, provider query cost, access approval and reconciliation against a real store remain unverified. Inventory, checkouts, fulfilment and customer journeys are outside this preview.
+
+## 0.10 catalog and order quantities
+
+Enable **ShopLocal — capture Shopify catalog daily** in Matomo site settings independently from sales. The same scheduler-side host and token apply. Use read_products and verify access to inventoryQuantity. From the Matomo root run php console shoplocal:collect 1 catalog --run. Check the observed catalog widget on today's date. This is a point-in-time observation in shop currency. It does not backdate inventory or populate certified closing stock.
+
+API order lines now include quantity and currentQuantity. Normalized CSV supports the existing header or two additional trailing columns named quantity,current_quantity in that order. Both must be nonnegative integers and current quantity cannot exceed original quantity. An older-format replacement leaves both unknown. Confirm the [Shopify line item definitions](https://shopify.dev/docs/api/admin-graphql/latest/objects/LineItem) before deriving demand. The 210-day forecast still needs additional historical data. See [collection limits](TODO.md).

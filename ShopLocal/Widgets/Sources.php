@@ -3,6 +3,8 @@
 namespace Piwik\Plugins\ShopLocal\Widgets;
 
 use Piwik\Db;
+use Piwik\Plugins\ShopLocal\Collection;
+use Piwik\Plugins\ShopLocal\Catalog;
 use Piwik\Piwik;
 use Piwik\Request;
 use Piwik\Plugins\ShopLocal\ShopLocal;
@@ -23,6 +25,15 @@ class Sources extends \Piwik\Widget\Widget
         $row = Db::fetchRow('SELECT COUNT(*) AS snapshots, COUNT(DISTINCT day) AS days,
             MAX(day) AS latest, MAX(imported_at) AS refreshed FROM ' . ShopLocal::table() .
             ' WHERE idsite=?', [$site]);
-        return $this->renderTemplate('sources', ['summary' => $row]);
+        $runs = Db::fetchAll('SELECT source,status,attempted_utc,success_utc FROM ' . Collection::table() .
+            ' WHERE idsite=?', [$site]);
+        $latest = array_column($runs, null, 'source');
+        $sources = [];
+        foreach (Collection::SOURCES as $name) {
+            $sources[$name] = $latest[$name] ?? [];
+        }
+        $catalog = Db::fetchRow('SELECT MAX(captured_utc) AS captured,COUNT(*) AS variants FROM ' . Catalog::table() .
+            ' WHERE idsite=? AND day=(SELECT MAX(day) FROM ' . Catalog::table() . ' WHERE idsite=?)', [$site,$site]);
+        return $this->renderTemplate('sources', compact('sources', 'catalog') + ['summary' => $row]);
     }
 }
