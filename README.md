@@ -2,7 +2,9 @@
 
 A self-hosted ecommerce reporting plugin for Matomo On-Premise. Import daily sales snapshots on your own server and view them in Matomo without a new storefront tracker.
 
-**0.12.1 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.12.1) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+**0.12.2 preview** · [Download the plugin ZIP](https://github.com/mgknetcom/shoplocal/releases/tag/v0.12.2) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+
+See [scheduled local files](OPERATIONS.md#scheduled-local-files) for journeys, inventory, costs and customer mappings.
 
 See [additional daily reports](PROVIDERS.md#additional-reports-in-0121) for Search Console, GA4, ads and Clarity.
 

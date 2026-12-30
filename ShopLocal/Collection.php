@@ -9,7 +9,7 @@ use Piwik\Site;
 final class Collection
 {
     public const SOURCES = ['catalog','shopify','clarity','ga4','gsc','googleads','meta',
-        ...Observations::SOURCES, ...self::DETAILS,
+        ...Observations::SOURCES, ...self::DETAILS, ...LocalFeed::SOURCES,
         'cldevice','clbrowser','clos','clchannel','clsource','clcampaign'];
     public const DETAILS = [...GaDetails::SOURCES, ...SearchDetails::SOURCES, ...AdDetails::SOURCES];
 
@@ -53,9 +53,13 @@ final class Collection
         if (isset(Clarity::GROUPS[$source])) {
             $prefix = 'clarity';
         }
+        if (in_array($source, LocalFeed::SOURCES, true)) {
+            $prefix = 'feeds';
+        }
         $keys = match ($prefix) {
             'catalog','shopify' => ['HOST','TOKEN'],
             'clarity' => ['TOKEN'],
+            'feeds' => ['ROOT'],
             'googleads' => ['ID','TOKEN','DEVELOPER_TOKEN'],
             default => ['ID','TOKEN'],
         };
@@ -121,6 +125,8 @@ final class Collection
     {
         if (in_array($source, Observations::SOURCES, true)) {
             Observations::capture($site, $source);
+        } elseif (in_array($source, LocalFeed::SOURCES, true)) {
+            LocalFeed::collect($site, $source);
         } elseif ($source === 'catalog') {
             Catalog::capture($site);
         } elseif (isset(Clarity::GROUPS[$source])) {

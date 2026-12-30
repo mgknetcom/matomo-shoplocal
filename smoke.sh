@@ -82,3 +82,9 @@ docker compose exec -T --user www-data app php -d display_errors=1 < tests/colle
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/observations.php
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/ga-details.php
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/details.php
+python3 - <<'PY' | docker compose exec -T --user www-data app php -d display_errors=1 -r "$(tail -n +2 tests/local-feed.php)"
+import json, pathlib
+data={name:pathlib.Path('tests/'+name+('.json' if name=='journey' else '.csv')).read_text() for name in ['journey','inventory','customers','costs']}
+data['inventory']='\n'.join(line for line in data['inventory'].splitlines() if line.startswith(('day,','2024-01-08,')))+'\n'
+print(json.dumps(data))
+PY

@@ -71,3 +71,18 @@ Three observation dates are the selected cutoff minus 180 days, minus 90 days an
 The value forecast covers future merchandise net sales per buyer over 90 days. Non-return means no further observed order in that currency within 90 days. Neither represents lifetime profit or permanent customer loss. Refunds and historical corrections can revise earlier data. This retrospective check does not recreate past database versions.
 
 Estimates are hidden below 210 complete Shopify days, with any unlinked order, or below 20 training and 10 validation buyer observations for a segment. Above 50,000 orders the outlook stops. These thresholds are initial safeguards. Inspect the error measures and validate on real store history before using projections for decisions.
+
+## Scheduled local files
+
+Version 0.12.2 can read an existing export from a trusted local producer without an extra service. Set SHOPLOCAL_FEEDS_ROOT_1 to a canonical absolute path outside the web root, for example /srv/shoplocal/feeds. Give the scheduler read-only access. Only the trusted exporter should be able to write there. Replace the site suffix and directory number together. No symlinks or trailing slash. Use a private directory for each site.
+
+| Flag to set to 1 | Example below the root | Required content |
+|---|---|---|
+| SHOPLOCAL_JOURNEY_ENABLED_1 | 1/journey-2024-01-18.json | Complete consented session date in [journey format](tests/journey.json) |
+| SHOPLOCAL_INVENTORY_ENABLED_1 | 1/inventory-2024-01-08.csv | Single date using [inventory columns](tests/inventory.csv) |
+| SHOPLOCAL_COSTS_ENABLED_1 | 1/costs-2024-01-08.csv | Complete [cost allocation](tests/costs.csv) for a date with complete Shopify coverage |
+| SHOPLOCAL_CUSTOMERS_ENABLED_1 | 1/customers-2024-01-08.csv | [Order to pseudonym mapping](tests/customers.csv) for existing orders. The date identifies the export batch |
+
+Write a temporary file and rename it atomically when complete. Each file must be nonempty and at most 8 MiB. Keep credentials, names, email addresses and raw visitor identifiers out of exports. The producer owns retention and deletion. ShopLocal reads files in place.
+
+Run php console shoplocal:collect 1 inventory --run to verify one source. The scheduled job replays available files for the previous three closed site dates in chronological order. Yesterday is required. Each file commits independently. A missing required file or invalid batch flags the source and leaves other dates eligible. Cost and journey files replace the date. Inventory and customer files update matching keys. Use one authoritative writer per stream. Publish after orders are available. For older corrections use the individual CLI imports. Files must be supplied by an upstream exporter. Aggregated reports cannot reconstruct individual journeys.

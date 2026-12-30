@@ -1,10 +1,15 @@
 # ShopLocal collection plan and launch checklist
 
-**Status as of 2026-12-30 · 0.12.1 preview · Matomo On-Premise 6.0.1 and MariaDB 11.4.14**
+**Status as of 2026-12-30 · 0.12.2 preview · Matomo On-Premise 6.0.1 and MariaDB 11.4.14**
 
 Start recording observations that cannot be reconstructed later. Keep the existing analytics and store integrations running while ShopLocal is verified. One dedicated Matomo site per shop, one authoritative writer for each data stream. No mandatory ShopLocal subscription. Hardware, staff time, backups, provider quotas and any optional cloud export costs still count.
 
 Checked items describe code and synthetic checks. **No production store or provider has been connected or reconciled in this project.** Installing the ZIP alone does not collect data. The demo has no provider credentials. Keep this file current when changing a source, release or readiness decision.
+
+## 0.12.2 collection checkpoint
+
+- [x] Add [scheduled local files](OPERATIONS.md#scheduled-local-files) for journeys, costs, stock and order pseudonyms. The 34 sources include four local file readers. They require a separate upstream export.
+- [ ] Configure a trusted producer and read-only feed mount per site. Verify order import timing, deletions and late corrections. No live data or access tokens were used for development.
 
 ## 0.12.1 collection checkpoint
 

@@ -11,6 +11,7 @@ class Tasks extends \Piwik\Plugin\Tasks
         $this->daily('syncClarity');
         $this->daily('syncShopify');
         $this->daily('syncReports');
+        $this->daily('syncFiles');
         $this->hourly('refreshAlerts');
     }
 
@@ -48,6 +49,11 @@ class Tasks extends \Piwik\Plugin\Tasks
     public function syncShopify()
     {
         $this->runSources(['shopify']);
+    }
+
+    public function syncFiles()
+    {
+        $this->runSources(LocalFeed::SOURCES);
     }
 
     public function syncReports()
