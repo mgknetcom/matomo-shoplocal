@@ -12,6 +12,9 @@ Checked items describe code and synthetic checks. **No production store or provi
 - [x] Implement optional Google token refresh and eligible Shopify client credential exchange. Test with synthetic responses and invalid hosts.
 - [x] Run all seven registered ShopLocal tasks through the Matomo scheduler command in the credential-free smoke lab.
 - [x] Show missed capture dates for all four Shopify observations in Sources. The local smoke suite checks zero-row coverage, gaps isolated by site and source, the 14-day limit and the store-local cutoff across UTC midnight.
+- [x] Measure synthetic import growth and time a full local restore. On a fresh install, one pass of `lab/collect.php` across 34 sources took the 15 ShopLocal tables from 0 to 94 rows. A same-day replay held at 94 rows. A logical dump with one INSERT per row contained 15,566 bytes of INSERT statements after each pass.
+- [x] Measure allocated disk blocks for the 15 ShopLocal InnoDB table files after clean database restarts. With 256 synthetic products per complete sales day, allocation rose from 1,015,808 bytes empty to 1,167,360 after 7 dates and 1,511,424 after 28. Replaying all 28 imports retained 7,168 sales rows, 28 complete dates and the same allocation.
+- [x] With the source app stopped, back up the full Matomo database (14,413 bytes with gzip) and application volume (24,212,041 bytes with gzip). Restoring into an independent Compose project with cached images took 19 seconds from starting a fresh database through app health, `lab/check.php` and a byte-for-byte comparison of the ordered ShopLocal data dumps. Backup creation is outside the timed interval.
 - [ ] Verify authorized accounts, quota behavior and unattended scheduling on staging. The lab generates sample data for all 34 sources and does not establish real data coverage.
 
 ## 0.12.2 collection checkpoint
@@ -102,7 +105,7 @@ All table names use the Matomo prefix followed by shoplocal_. Local data survive
 - [ ] Add persistent job history, per-page checkpoints, quota-aware retry with jitter, token renewal, a dead-letter queue and late correction tracking. A failed date currently stops that source for this run. Repeated failures can block older backfills. Clarity only attempts once per UTC day even on failure. The [provider](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api) offers a limited rolling lookback, not arbitrary archive recovery.
 - [ ] Add stale-source alerts, missed-scheduler detection, inventory count anomaly checks, per-field coverage and source-specific row counts.
 - [x] Verify that marking a previously populated sales date failed leaves order and sales cells blank in the daily widget and CSV export.
-- [ ] Automate retention, erasure and orphan cleanup including backups. Verify credential rotation, privacy opt-out, multi-store and restricted-role isolation. Measure growth and document recovery time.
+- [ ] Automate retention, erasure and orphan cleanup including backups. Verify credential rotation, privacy opt-out, multi-store and restricted-role isolation. Measure growth and time recovery at representative staging volume. The 0.12.3 checkpoint records the synthetic baselines.
 
 ## Evidence required before relying on the data
 
