@@ -5,12 +5,37 @@ description: Implement, test or review ShopLocal Matomo plugin changes, data imp
 
 # ShopLocal plugin workflow
 
-Read ROADMAP.md and the affected code under ShopLocal/. Resolve the upstream profile with
+Read AGENTS.md, ROADMAP.md, the current TODO.md checkpoint and the affected code under ShopLocal/. Resolve the upstream profile with
 `(cd ShopLocal && python3 ../.agents/skills/matomo-rules/scripts/resolve_profile.py --root . Sales.php)`
-using the relevant paths. Use matomo-develop for implementation and matomo-dev-review for review.
+using the relevant paths, or `--worktree` for uncommitted changes. Use matomo-develop for implementation and matomo-dev-review for review.
 
 - Keep SQL scoped to the site, bind inputs, use Matomo table prefixes, and check permissions inside each widget and export. Use Twig and lang/en.json for visible text.
 - For schema changes, align the clean install and a versioned Updates class. Verify an existing row survives upgrade. Check data isolation and anonymous denial.
 - Validate a whole import before mutation. Test duplicates, correction, missing days and a complete day with zero rows. Treat rolling windows separately from calendar dates. Never infer sessions from aggregates.
-- Run composer install followed by composer lint. Run bash start.sh and bash smoke.sh against the disposable Compose lab. Use bash package.sh and inspect the ZIP for metadata, translations, templates, license and absence of secrets. Check git diff --check.
 - Review the official Matomo distribution guide before changing release metadata. Keep GitHub preview publication separate from Marketplace submission. Do not claim approval or live integration without evidence.
+
+## Verification
+
+Run these from the repository root. CI (.github/workflows/checks.yml) runs lint, `bash start.sh --test` and the synthetic lab on every push and pull request. It does not build or inspect the package.
+
+| Step | Command | Notes |
+| --- | --- | --- |
+| Coding standard | `composer install` then `composer lint` | phpcs with the Matomo standard over ShopLocal and MatomoHide |
+| Smoke instance | `bash start.sh --test` | Provisions Matomo 6.0.1 and MariaDB on 127.0.0.1:18766, copies ShopLocal/ into the container, runs migrations, then runs smoke.sh. Needs Docker Compose v2, OpenSSL and Python 3 (`PYTHON=python` if needed). |
+| Rerun checks | `bash smoke.sh` | Only against the running smoke instance. Rerun start.sh first after editing ShopLocal/, because the container holds a copy of the plugin. |
+| Synthetic lab | `bash lab.sh start`, `bash lab.sh run`, `bash lab.sh check` | Separate project shoplocal-synthetic on port 18767 with the hourly collector. `status` and `stop` are also available. |
+| Package | `bash package.sh` | Writes dist/ShopLocal-<version>.zip from plugin.json and tests the archive. `bash package.sh MatomoHide` builds the other plugin. |
+| Whitespace | `git diff --check` | |
+
+Smoke checks are PHP scripts in tests/ piped into the container, plus check_widget.py for anonymous denial. Add a new check as a tests/*.php script and call it from smoke.sh. Keep fixtures synthetic.
+
+After packaging, inspect the ZIP with `unzip -l dist/ShopLocal-<version>.zip`. It must contain plugin.json, LICENSE, README.md, lang/, templates/ and PHP sources only, and no .env, tokens, exports or lab files. Do not stop or recreate a Compose stack that another agent may be using. See AGENTS.md for a separate project name and port.
+
+Report each command you ran with its result, any you skipped, and whether provider behavior was checked only against local fixtures.
+
+## Matomo references
+
+- Security: https://developer.matomo.org/guides/security-in-piwik
+- PHP tests (`./console generate:test`, `./console tests:run ShopLocal`): https://developer.matomo.org/guides/tests-php
+- Tests as a GitHub Action (`./console generate:test-action`): https://developer.matomo.org/guides/tests-github
+- Marketplace requirements: https://developer.matomo.org/guides/distributing-your-plugin
