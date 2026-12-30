@@ -18,6 +18,9 @@ Give a shop owner one local Matomo interface for traffic, sales, marketing, prof
 
 ## 0.5 — Shopify as the sales authority
 
+- [x] Deliver a [sales preview](SHOPIFY.md) with normalized CSV, read-only order queries, per-site scheduling and a synthetic seven-day reconciliation.
+- [ ] Verify a live store, historical corrections, API cost and operational recovery before production rollout.
+
 - Start with a synthetic CSV adapter, then add read-only API ingestion. Use string identifiers scoped by shop, order and line. Track variant history, partial refunds, cancellations, checkout status and currency. Separate abandoned carts from incomplete checkouts.
 - Reconcile one product over seven closed days against a control export. Require 7/7 complete days and zero unexplained differences in minor units. Test duplicate imports, two variants in one order, delayed corrections and missing days.
 - Keep source rows separate from Matomo visit logs. Document retention, deletion and recovery for every new table.

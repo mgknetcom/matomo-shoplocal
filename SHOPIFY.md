@@ -1,0 +1,39 @@
+# Shopify sales for ShopLocal 0.5
+
+Use one dedicated Matomo site per store. Set its timezone to the store timezone. This preview imports closed order dates and rebuilds product totals. It does not install a pixel, modify the store, import customers or estimate profit.
+
+## Try it offline
+
+From a disposable demo checkout run bash start.sh and bash smoke.sh. The sample data covers 8–14 January 2024. Select this range and product X in ShopLocal. Expected results are seven complete dates, EUR 28.00 and USD 4.00. The demo uses a normalized file and simulated GraphQL responses. It never needs a shop token.
+
+## Import a complete day from CSV
+
+Prepare one UTF-8 comma-separated file using the exact [sample header](tests/shopify.csv). This is a normalized interchange format, not a native Shopify export. Include all confirmed merchandise lines from that date. Exclude test, unpaid and cancelled orders. Supply identifiers as strings, not spreadsheet numbers. Use the same numeric Shopify product and variant IDs as the API when switching methods.
+
+~~~sh
+php console shoplocal:shopify 1 2024-01-08 < tests/shopify.csv
+~~~
+
+The example assumes the Matomo root and a copy of the fixture under tests. Substitute the actual file path. Each line contains its original gross amount, total allocated discounts and cumulative merchandise refunds in integer minor units. Do not include shipping or payment fees. A reimport replaces **all Shopify lines on that date**, including any rows omitted from the new file. CSV completeness is an operator assertion. Empty CSV, duplicate lines and conflicting order currencies fail validation. Do not mix generic JSON and Shopify sales on the same dates.
+
+## Optional read-only connection
+
+1. Configure a Shopify app with read-only order and product access. Verify [Shopify access scopes](https://shopify.dev/docs/api/usage/access-scopes) and order access for the shop. Do not grant write permissions. Provision a valid Admin API token using the app's supported authentication flow. Manage rotation outside this plugin.
+2. In the server-side CLI and scheduler environment set SHOPLOCAL_SHOPIFY_HOST_1 to the canonical store hostname such as example.myshopify.com and SHOPLOCAL_SHOPIFY_TOKEN_1 to the token. Substitute the Matomo site ID in both variable names. Never enter secrets into a URL, Git, screenshots or the ZIP. The demo does not pass them into Docker.
+3. On staging, choose a closed date within the previous 58 days. Run the following from the Matomo root, replacing YYYY-MM-DD. Check the command result and compare the daily CSV with an independent control export before automating.
+
+~~~sh
+php console shoplocal:shopify 1 YYYY-MM-DD --api
+~~~
+
+4. Enable **ShopLocal — sync Shopify daily** in the Matomo site settings. Ensure the Matomo scheduled tasks run under the configured environment with PHP cURL. Each run refreshes the previous three closed dates. A failed refresh stops that site's run, leaves the previous snapshot unchanged and reports the site/date to the scheduler. Check scheduler logs for failures. Reimport older dates manually for late refunds or cancellations. Disable the checkbox to stop scheduled imports.
+
+## Accounting and boundaries
+
+The connector queries [orders](https://shopify.dev/docs/api/admin-graphql/2026-10/queries/orders) by createdAt. Each paid, partially refunded or refunded order counts once per product and currency, including fully refunded orders. A refund adjusts the original order date. The result is a merchandise subtotal in shop currency. Tax treatment follows Shopify's subtotal. It is not a cash-flow or profit report.
+
+Original line totals minus allocated discounts and [line refund subtotals](https://shopify.dev/docs/api/admin-graphql/2026-10/objects/RefundLineItem) must reconcile exactly to currentSubtotalPriceSet. Unallocated adjustments are not assigned to a product. Unsupported edits, deleted product references, subtotal mismatches, truncated detail pages and provider errors can block a day. Use a reviewed normalized CSV in those cases. A successful API response without qualifying orders certifies an empty day.
+
+The preview uses Admin GraphQL 2026-10, three orders per page, at most 501 pages, 30 lines per order and 30 lines per refund. It supports EUR, USD, GBP, BGN, CAD, AUD, CHF, RON and PLN. The API lookback is limited to 59 elapsed days. Use CSV for older history. GraphQL responses are held in memory during the import. Only order, line, product and variant IDs, day, currency and amounts persist in the prefixed shoplocal_lines table. Protect backups and define retention before production use.
+
+Live authentication, provider query cost, access approval and reconciliation against a real store remain unverified. Inventory, checkouts, fulfilment and customer journeys are outside this preview.

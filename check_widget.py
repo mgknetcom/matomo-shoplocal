@@ -31,3 +31,13 @@ assert '2200' not in widget('exportCsv','period=day&date=2026-12-14&product=Y')
 assert 'General_' not in page and 'ShopLocal_' not in page
 assert 'Clarity' in widget('clarityHistory') or 'rolling windows' in widget('clarityHistory')
 print('OK: date, product, CSV, withdrawals and daily coverage')
+sales=widget('exportCsv','period=day&date=2024-01-08&product=X')
+assert '2024-01-08,complete,X,EUR,1,2200' in sales
+assert '2024-01-08,complete,X,USD,1,400' in sales
+print('OK: distinct orders, variants, discounts, refunds, currency and replay')
+import csv
+weekly=list(csv.DictReader(widget('exportCsv','period=range&date=2024-01-08,2024-01-14&product=X').splitlines()))
+assert len({r['Date'] for r in weekly if r['Coverage']=='complete'})==7
+assert sum(int(r['Net (minor units)']) for r in weekly if r['Currency']=='EUR')==2800
+assert sum(int(r['Net (minor units)']) for r in weekly if r['Currency']=='USD')==400
+print('OK: 7/7 closed fixture days, EUR 28.00 and USD 4.00')

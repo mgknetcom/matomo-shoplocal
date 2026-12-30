@@ -62,6 +62,12 @@ class Import extends \Piwik\Plugin\ConsoleCommand
                 Db::query('INSERT INTO ' . ShopLocal::coverage() . ' (idsite,day,status,updated_utc)
                     VALUES (?,?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE
                     status=VALUES(status),updated_utc=UTC_TIMESTAMP()', [$site,$key,$status]);
+                if (
+                    Db::fetchOne('SELECT COUNT(*) FROM ' . ShopLocal::lines() .
+                    ' WHERE idsite=? AND day=?', [$site,$key])
+                ) {
+                    throw new \RuntimeException('Use shoplocal:shopify to revise an existing Shopify day');
+                }
             }
             if ($status === 'complete') {
                 Db::query('DELETE FROM ' . ShopLocal::table() . ' WHERE idsite=? AND day=?', [$site,$day]);

@@ -14,5 +14,25 @@ fi
 echo '{"day":"2026-12-15","status":"complete","rows":[["2026-12-15","X","EUR",1,500]]}' | import_rows
 echo '{"day":"2026-12-15","status":"complete","rows":[]}' | import_rows
 echo '{"day":"2026-12-16","status":"failed","rows":[]}' | import_rows
-python3 check_widget.py
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/clarity.php
+docker compose exec -T --user www-data app php -d display_errors=1 < tests/shopify.php
+shopify_day() {
+    docker compose exec -T --user www-data app php console shoplocal:shopify 1 2024-01-08
+}
+for pass in 1 2; do
+    shopify_day < tests/shopify.csv
+done
+if (cat tests/shopify.csv; tail -1 tests/shopify.csv) | shopify_day >/dev/null 2>&1; then
+    echo 'Duplicate Shopify line accepted' >&2
+    exit 1
+fi
+if echo '[["2024-01-08","X","EUR",1,900]]' | import_rows >/dev/null 2>&1; then
+    echo 'Overlapping JSON accepted' >&2
+    exit 1
+fi
+docker compose exec -T --user www-data app php -d display_errors=1 < tests/settings.php
+for day in 09 10 11 12 13 14; do
+    (head -1 tests/shopify.csv; echo "2024-01-$day,3$day,4$day,X,100,EUR,100,0,0") |
+        docker compose exec -T --user www-data app php console shoplocal:shopify 1 "2024-01-$day"
+done
+python3 check_widget.py
