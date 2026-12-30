@@ -29,6 +29,7 @@ class ShopLocal extends \Piwik\Plugin
         Customers::install();
         Monitor::install();
         Collection::install();
+        Observations::install();
     }
 
     public static function coverage()

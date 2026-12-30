@@ -36,10 +36,37 @@ Original line totals minus allocated discounts and [line refund subtotals](https
 
 The preview uses Admin GraphQL 2026-10, three orders per page, at most 501 pages, 30 lines per order and 30 lines per refund. It supports EUR, USD, GBP, BGN, CAD, AUD, CHF, RON and PLN. The API lookback is limited to 59 elapsed days. Use CSV for older history. GraphQL responses are held in memory during the import. Only order, line, product and variant IDs, day, currency and amounts persist in the prefixed shoplocal_lines table. Protect backups and define retention before production use.
 
-Live authentication, provider query cost, access approval and reconciliation against a real store remain unverified. Inventory, checkouts, fulfilment and customer journeys are outside this preview.
+Live authentication, provider query cost, access approval and reconciliation against a real store remain unverified. See optional observations below for inventory and checkout coverage.
 
 ## 0.10 catalog and order quantities
 
 Enable **ShopLocal — capture Shopify catalog daily** in Matomo site settings independently from sales. The same scheduler-side host and token apply. Use read_products and verify access to inventoryQuantity. From the Matomo root run php console shoplocal:collect 1 catalog --run. Check the observed catalog widget on today's date. This is a point-in-time observation in shop currency. It does not backdate inventory or populate certified closing stock.
 
 API order lines now include quantity and currentQuantity. Normalized CSV supports the existing header or two additional trailing columns named quantity,current_quantity in that order. Both must be nonnegative integers and current quantity cannot exceed original quantity. An older-format replacement leaves both unknown. Confirm the [Shopify line item definitions](https://shopify.dev/docs/api/admin-graphql/latest/objects/LineItem) before deriving demand. The 210-day forecast still needs additional historical data. See [collection limits](TODO.md).
+
+## 0.11 optional daily observations
+
+Use the existing site-specific Shopify host and read-only token. In the scheduler environment set only the approved flags below to 1. Replace the suffix 1 with the Matomo site ID. Each defaults to off and runs independently of the catalog and sales switches.
+
+| Source and flag | Stored locally | Access to verify |
+|---|---|---|
+| products · SHOPLOCAL_PRODUCTS_ENABLED_1 | Product ID, handle, storefront URL without query or fragment, collection IDs, titles and handles | [Product](https://shopify.dev/docs/api/admin-graphql/2026-10/objects/Product), read_products |
+| locations · SHOPLOCAL_LOCATIONS_ENABLED_1 | Product, variant, tracking flag and quantities by location ID for available, on_hand, committed, incoming and reserved stock | [InventoryLevel](https://shopify.dev/docs/api/admin-graphql/2026-10/objects/InventoryLevel), read_products and read_inventory, verify location access |
+| checkouts · SHOPLOCAL_CHECKOUTS_ENABLED_1 | Abandoned checkout ID, creation, update and completion times, shop total and currency, product and variant IDs and quantities | [Abandoned checkouts](https://shopify.dev/docs/api/admin-graphql/2026-10/queries/abandonedCheckouts), read_orders, manage_abandoned_checkouts permission and applicable protected customer data approval |
+| returns · SHOPLOCAL_RETURNS_ENABLED_1 | Updated order IDs, status, cancellation, return IDs, dates, status and quantities, refund IDs, dates and shop amounts with currency | [Return](https://shopify.dev/docs/api/admin-graphql/2026-10/objects/Return), read_orders and read_returns |
+
+Run from the Matomo root with the scheduler environment. Start with one source and compare a known record before enabling more.
+
+```sh
+php console shoplocal:collect 1
+php console shoplocal:collect 1 products --run
+php console shoplocal:collect 1 locations --run
+php console shoplocal:collect 1 checkouts --run
+php console shoplocal:collect 1 returns --run
+```
+
+Check the Sources widget for successful batch counts, including zero. Counts represent products, variants, checkouts or orders respectively. Detail lives in the Matomo database in prefixed shoplocal_observations and batch counts in shoplocal_batches. A complete rerun replaces that source and site date, including an empty result. Earlier days remain. Plan access restrictions, backups and retention before enabling collection. Disabling a flag leaves history intact.
+
+Products and locations are point-in-time snapshots. Checkouts and returns query the previous seven days of updates within granted access. The same entity can recur across dates. Never sum snapshots across days. These observations do not adjust sales. Abandoned checkouts exclude carts that never reached checkout. The query omits contact details and recovery links. Treat identifiers as sensitive.
+
+A nested page beyond 30 collections per product, 20 locations per variant, 30 lines per checkout or 20 returns per order fails that batch to preserve the previous snapshot. Check failures daily. After a gap longer than seven days reconcile missing changes from provider exports.

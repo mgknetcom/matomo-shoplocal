@@ -1,6 +1,8 @@
 {
     "ShopLocal": {
         "Daily": "ShopLocal — product sales",
+        "Batches": "Latest successful observations by site date",
+        "Records": "Records",
         "Stock": "ShopLocal — stock and replenishment",
         "StockNote": "Latest 500 rows in this period. Estimates need seven consecutive in-stock dates. Check inbound shipments before reordering.",
         "Variant": "Variant",

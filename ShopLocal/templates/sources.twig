@@ -15,3 +15,10 @@
 {% endfor %}</tbody>
 </table>
 <p>{{ 'ShopLocal_Snapshot'|translate }}: {{ catalog.captured ?? '—' }} · {{ catalog.variants }}</p>
+{% if batches %}
+<h3>{{ 'ShopLocal_Batches'|translate }}</h3>
+<table class="dataTable">
+<thead><tr><th>{{ 'General_Date'|translate }}</th><th>{{ 'ShopLocal_Source'|translate }}</th><th>{{ 'ShopLocal_Records'|translate }}</th></tr></thead>
+<tbody>{% for batch in batches %}<tr><td>{{ batch.day }}</td><td>{{ batch.source }}</td><td>{{ batch.records }}</td></tr>{% endfor %}</tbody>
+</table>
+{% endif %}

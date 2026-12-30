@@ -3,6 +3,7 @@
 namespace Piwik\Plugins\ShopLocal\Widgets;
 
 use Piwik\Db;
+use Piwik\Plugins\ShopLocal\Observations;
 use Piwik\Plugins\ShopLocal\Collection;
 use Piwik\Plugins\ShopLocal\Catalog;
 use Piwik\Piwik;
@@ -34,6 +35,8 @@ class Sources extends \Piwik\Widget\Widget
         }
         $catalog = Db::fetchRow('SELECT MAX(captured_utc) AS captured,COUNT(*) AS variants FROM ' . Catalog::table() .
             ' WHERE idsite=? AND day=(SELECT MAX(day) FROM ' . Catalog::table() . ' WHERE idsite=?)', [$site,$site]);
-        return $this->renderTemplate('sources', compact('sources', 'catalog') + ['summary' => $row]);
+        $batches = Db::fetchAll('SELECT source,day,records FROM ' . Observations::batches() .
+            ' WHERE idsite=? ORDER BY day DESC,source LIMIT 28', [$site]);
+        return $this->renderTemplate('sources', compact('sources', 'catalog', 'batches') + ['summary' => $row]);
     }
 }

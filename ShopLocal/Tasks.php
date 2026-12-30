@@ -7,6 +7,7 @@ class Tasks extends \Piwik\Plugin\Tasks
     public function schedule()
     {
         $this->daily('syncCatalog');
+        $this->daily('syncObservations');
         $this->daily('syncClarity');
         $this->daily('syncShopify');
         $this->daily('syncReports');
@@ -27,6 +28,11 @@ class Tasks extends \Piwik\Plugin\Tasks
         if ($failed) {
             throw new \RuntimeException('ShopLocal collection: ' . implode(', ', $failed));
         }
+    }
+
+    public function syncObservations()
+    {
+        $this->runSources(Observations::SOURCES);
     }
 
     public function syncCatalog()

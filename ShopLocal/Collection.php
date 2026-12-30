@@ -8,7 +8,7 @@ use Piwik\Site;
 
 final class Collection
 {
-    public const SOURCES = ['catalog','shopify','clarity','ga4','gsc','googleads','meta'];
+    public const SOURCES = ['catalog','shopify','clarity','ga4','gsc','googleads','meta', ...Observations::SOURCES];
 
     public static function table(): string
     {
@@ -37,8 +37,8 @@ final class Collection
 
     public static function config(int $site, string $source): array
     {
-        $prefix = $source === 'catalog' ? 'shopify' : $source;
-        $keys = match ($source) {
+        $prefix = in_array($source, ['catalog', ...Observations::SOURCES], true) ? 'shopify' : $source;
+        $keys = match ($prefix) {
             'catalog','shopify' => ['HOST','TOKEN'],
             'clarity' => ['TOKEN'],
             'googleads' => ['ID','TOKEN','DEVELOPER_TOKEN'],
@@ -94,7 +94,9 @@ final class Collection
 
     private static function execute(int $site, string $source): string
     {
-        if ($source === 'catalog') {
+        if (in_array($source, Observations::SOURCES, true)) {
+            Observations::capture($site, $source);
+        } elseif ($source === 'catalog') {
             Catalog::capture($site);
         } elseif ($source === 'clarity') {
             $token = Reports::config($site, 'clarity', 'TOKEN');

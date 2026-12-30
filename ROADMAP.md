@@ -20,6 +20,7 @@ Give a shop owner one local Matomo interface for traffic, sales, marketing, prof
 
 ## 0.5 — Shopify as the sales authority
 
+- [x] Add [daily Shopify observations](SHOPIFY.md#011-optional-daily-observations) and local batch history. Track remaining launch checks in [TODO](TODO.md).
 - [x] Deliver a [sales preview](SHOPIFY.md) with normalized CSV, read-only order queries, per-site scheduling and a synthetic seven-day reconciliation.
 - [ ] Verify a live store, historical corrections, API cost and operational recovery before production rollout.
 

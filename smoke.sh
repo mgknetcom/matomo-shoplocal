@@ -79,3 +79,4 @@ fi
 docker compose exec -T --user www-data app php console scheduled-tasks:run 'Piwik\Plugins\ShopLocal\Tasks.refreshAlerts'
 docker compose exec -T --user www-data app php console shoplocal:collect 1
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/collection.php
+docker compose exec -T --user www-data app php -d display_errors=1 < tests/observations.php
