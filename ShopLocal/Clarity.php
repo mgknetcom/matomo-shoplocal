@@ -125,15 +125,13 @@ final class Clarity
         if (!preg_match('/^[A-Za-z0-9._~+\/=\-]+$/D', $token)) {
             return ['invalid_token', null];
         }
-        $ch = curl_init('https://www.clarity.ms/export-data/api/v1/project-live-insights?numOfDays=1');
-        curl_setopt_array($ch, [
-            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $token, 'Content-Type: application/json'],
-            CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 25,
-            CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
-        ]);
-        $body = curl_exec($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        if ($code !== 200 || !is_string($body)) {
+        [$code,$body] = Reports::send(
+            'https://www.clarity.ms/export-data/api/v1/project-live-insights?numOfDays=1',
+            ['Authorization: Bearer ' . $token, 'Content-Type: application/json'],
+            null,
+            25
+        );
+        if ($code !== 200) {
             return [$code ? 'http_' . $code : 'network_error', null];
         }
         return self::parse($body);

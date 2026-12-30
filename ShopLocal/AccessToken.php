@@ -66,14 +66,9 @@ final class AccessToken
 
     private static function post(string $url, array $form): array
     {
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_POSTFIELDS => http_build_query($form),
-            CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 20,
-        ]);
-        $body = curl_exec($ch);
-        if (curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200 || !is_string($body)) {
+        $headers = ['Content-Type: application/x-www-form-urlencoded'];
+        [$code,$body] = Reports::send($url, $headers, http_build_query($form), 20);
+        if ($code !== 200) {
             throw new \RuntimeException('Token endpoint unavailable or grant rejected');
         }
         return json_decode($body, true, 16, JSON_THROW_ON_ERROR);

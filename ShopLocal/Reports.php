@@ -4,6 +4,7 @@ namespace Piwik\Plugins\ShopLocal;
 
 use Piwik\Common;
 use Piwik\Db;
+use Piwik\Http;
 
 final class Reports
 {
@@ -33,24 +34,49 @@ final class Reports
         if (!$token || preg_match('/[\r\n]/', $token)) {
             throw new \RuntimeException('Missing or invalid provider token');
         }
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_HTTPHEADER => array_merge(
-                ['Authorization: Bearer ' . $token,'Content-Type: application/json'],
-                $headers
-            ),
-            CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 30,
-        ]);
-        if ($payload !== null) {
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_THROW_ON_ERROR));
-        }
-        $body = curl_exec($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        if ($code !== 200 || !is_string($body)) {
+        $headers = array_merge(['Authorization: Bearer ' . $token,'Content-Type: application/json'], $headers);
+        $body = $payload === null ? null : json_encode($payload, JSON_THROW_ON_ERROR);
+        [$code,$body] = self::send($url, $headers, $body, 30);
+        if ($code !== 200) {
             throw new \RuntimeException('Provider HTTP status ' . $code);
         }
         return json_decode($body, true, 32, JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * Sends a request through Matomo's HTTP client so proxy settings and host checks apply.
+     * Redirects are never followed. Returns [status, body]; status 0 means a network error.
+     * Error details are dropped so that hosts, headers and tokens never reach logs.
+     */
+    public static function send(string $url, array $headers, ?string $body, int $timeout): array
+    {
+        try {
+            $response = Http::sendHttpRequestBy(
+                Http::getTransportMethod(),
+                $url,
+                $timeout,
+                null,
+                null,
+                null,
+                0,
+                false,
+                false,
+                false,
+                true,
+                $body === null ? 'GET' : 'POST',
+                null,
+                null,
+                $body,
+                $headers,
+                null,
+                true,
+                false,
+                false
+            );
+        } catch (\Exception $e) {
+            return [0, ''];
+        }
+        return [(int)($response['status'] ?? 0), (string)($response['data'] ?? '')];
     }
 
     public static function download(int $site, string $source, string $day): array

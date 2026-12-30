@@ -49,20 +49,13 @@ GRAPHQL;
         ) {
             throw new \RuntimeException('Missing or invalid server-side Shopify configuration');
         }
-        $ch = curl_init('https://' . $host . '/admin/api/2026-10/graphql.json');
-        curl_setopt_array($ch, [
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode(
-                ['query' => $query,'variables' => $variables],
-                JSON_THROW_ON_ERROR
-            ),
-            CURLOPT_HTTPHEADER => ['Content-Type: application/json','X-Shopify-Access-Token: ' . $token],
-            CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_TIMEOUT => 35, CURLOPT_CONNECTTIMEOUT => 5,
-        ]);
-        $body = curl_exec($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        if ($code !== 200 || !is_string($body)) {
+        [$code,$body] = Reports::send(
+            'https://' . $host . '/admin/api/2026-10/graphql.json',
+            ['Content-Type: application/json','X-Shopify-Access-Token: ' . $token],
+            json_encode(['query' => $query,'variables' => $variables], JSON_THROW_ON_ERROR),
+            35
+        );
+        if ($code !== 200) {
             throw new \RuntimeException('Shopify request failed (HTTP ' . $code . ')');
         }
         $response = json_decode($body, true, 64, JSON_THROW_ON_ERROR);
