@@ -17,6 +17,7 @@ assert 'sessions: 127' not in widget('acquisition')
 assert '40.91%' not in widget('margin','period=day&date=2024-01-08')
 assert 'Suggested units' not in widget('stock','period=day&date=2024-01-14')
 assert 'Return views' not in widget('productJourney','period=day&date=2024-01-18&product=X')
+assert 'Unlinked orders:' not in widget('cohorts','period=range&date=2024-01-08,2024-01-14')
 page=client.open(url+'?module=Login').read().decode()
 nonce=re.search('id="login_form_nonce" value="([^"]+)',page)[1]
 password=dict(line.split('=',1) for line in Path('.env').read_text().splitlines() if '=' in line)['ADMIN_PASSWORD']
@@ -70,3 +71,8 @@ for label in ['Bought product','Only other products','No observed purchase','Unr
 assert '<td>Bought product</td><td>1</td>' in path
 assert '<td>Bought product</td><td>0</td>' in widget('productJourney',query+'&strict=100')
 print('OK: inventory gaps, historical price, baskets, return views, outcomes and strict funnel')
+cohort=widget('cohorts','period=range&date=2024-01-08,2024-01-14')
+assert 'Unlinked orders: 5/8' in cohort
+assert '<td>2024-01</td><td>EUR</td><td>2</td><td>1</td><td>3</td><td>2400</td><td>1</td><td>1200</td><td>50%</td>' in cohort
+assert 'a'*64 not in cohort and '90071992547409930' not in cohort
+print('OK: repeat buyers, interval, observed value and unlinked orders')

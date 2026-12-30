@@ -1,0 +1,5 @@
+<p>{{ 'ShopLocal_CohortNote'|translate }} {{ 'ShopLocal_Unmapped'|translate }} {{ missing }}/{{ total }}</p>
+<table class="dataTable">
+<thead><tr>{% for key in ['FirstMonth','Currency','Customers','Repeat','Orders','Net','Interval','PerBuyer','RepeatRate'] %}<th>{{ ('ShopLocal_' ~ key)|translate }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in cohorts %}<tr>{% for value in row %}<td>{{ value ?? '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>

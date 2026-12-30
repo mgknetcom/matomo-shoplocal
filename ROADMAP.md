@@ -43,6 +43,8 @@ Give a shop owner one local Matomo interface for traffic, sales, marketing, prof
 
 ## 0.9 — Journeys and customers
 
+- [x] 0.9.1 — Pseudonymous order links, observed cohort sales, repeat share, days to second order and count of unmapped orders. CLV and churn forecasts remain open.
+
 - [x] Preview inventory snapshots, historical pricing, seven-day replenishment, basket counts, ordered session imports and independent transition rules. See [examples](OPERATIONS.md). Live ingestion and forecast backtesting remain open.
 
 - Deliver basket analysis, repeat purchase intervals, cohorts, retention, CLV and churn estimates. Compare predictions against held-out periods.

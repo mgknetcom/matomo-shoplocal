@@ -57,6 +57,9 @@ for pass in 1 2; do
     docker compose exec -T --user www-data app php console shoplocal:inventory 1 < tests/inventory.csv
     docker compose exec -T --user www-data app php console shoplocal:journey 1 < tests/journey.json
 done
+for pass in 1 2; do
+    docker compose exec -T --user www-data app php console shoplocal:customers 1 < tests/customers.csv
+done
 python3 check_widget.py
 for source in meta googleads; do
     if docker compose exec -T --user www-data app php console shoplocal:report 1 "$source" 2024-01-09 < "tests/$source.json" >/dev/null 2>&1; then

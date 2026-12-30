@@ -30,3 +30,15 @@ Each event contains a unique key within the session, action and value. Actions a
 The first product view starts the funnel. Adjacent identical actions collapse. A view following a distinct action counts as a return. Each of the three flags controls one transition in order (view to cart, cart to checkout, checkout to order). Use 000 to allow intervening actions or 100 to require an immediate cart and allow later checkout and purchase. The next action is the first distinct action after the starting view. A dash means no further observation. Outcomes use all subsequent observed orders regardless of strict funnel completion.
 
 An order reference must match the site and date in local Shopify data. An unmatched reference yields an unresolved outcome unless a purchase of the product is confirmed. Orders without a linked view are counted separately. Basket counts use unique orders per product pair, even when two variants occur. Missing sessions and missing source dates are not evidence of abandonment. The widget shows observed dates, not certified tracking coverage. Narrow periods larger than 10,000 sessions or 50,000 order/product pairs.
+
+## Observed customer cohorts (0.9.1)
+
+Use a [two-column CSV](tests/customers.csv) with order_id and customer_key. Each key must be a stable random pseudonym represented by 64 lowercase hexadecimal characters, assigned upstream and scoped to one store. Do not derive it from an email, IP address or phone number. Only the operator can link an existing site order to a pseudonym. The importer accepts updates to listed orders and leaves other mappings untouched. Unrecognized orders reject the whole batch. No automatic deletion is implemented. Restrict database access and define an erasure process for pseudonyms and backups before any live use.
+
+~~~sh
+php console shoplocal:customers 1 < tests/customers.csv
+~~~
+
+Open **ShopLocal — observed customer cohorts** for 8–14 January 2024 after running the demo. Five of eight orders lack a link. The other three belong to two EUR buyers. One bought again the next day. Average observed net sales per linked buyer are EUR 12.00 and the repeat share is 50%. The report reads current Shopify lines, so refunds and corrections affect amounts without reimporting customer keys.
+
+Cohorts use the first linked purchase within the selected period, grouped by month and currency. Net amounts use minor units. Intervals use calendar days between the first and second observed orders of repeat buyers. Fully refunded orders still count as orders. Unlinked orders are shown separately and excluded from buyer calculations. An incomplete history can change every estimate. These are descriptive statistics, not lifetime value or churn predictions. Select a narrower period if the report exceeds 50,000 orders.

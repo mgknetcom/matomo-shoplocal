@@ -59,6 +59,15 @@
         "Unobserved": "No observed purchase",
         "Unknown": "Unresolved order",
         "Next": "Next observed action",
-        "Basket": "Bought together by order"
+        "Basket": "Bought together by order",
+        "Cohorts": "ShopLocal — observed customer cohorts",
+        "CohortNote": "First purchase within the selected period and currency. Only linked orders contribute. This is not a lifetime forecast.",
+        "Unmapped": "Unlinked orders:",
+        "FirstMonth": "First month",
+        "Customers": "Buyers",
+        "Repeat": "Repeat buyers",
+        "Interval": "Mean days to second order",
+        "PerBuyer": "Net per buyer (minor units)",
+        "RepeatRate": "Repeat share"
     }
 }
