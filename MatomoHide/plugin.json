@@ -1,9 +1,0 @@
-{
-    "name": "MatomoHide",
-    "version": "0.1.0",
-    "description": "Hide premium feature promotions from the reporting menu and widget picker.",
-    "license": "GPL-3.0+",
-    "require": {"matomo": ">=6.0.1,<7.0.0"},
-    "authors": [{"name": "ShopLocal contributors"}],
-    "homepage": "https://github.com/mgknetcom/matomo-hide"
-}

@@ -18,4 +18,4 @@ Several agents may edit this checkout at the same time. CLAUDE.md imports this f
 - Bump the version in plugin.json only as part of a release or a schema change. Coordinate it with the TODO.md checkpoint for that version.
 - Record finished work, open questions and evidence in TODO.md under the current checkpoint. Do not tick an item without the check that proves it.
 - The Compose lab is shared. The smoke instance uses project shoplocal on port 18766, and lab.sh uses shoplocal-synthetic on port 18767. Do not stop, recreate or wipe a stack another agent may be using. For a parallel run, use your own project and port, for example COMPOSE_PROJECT_NAME=shoplocal-yourname SHOPLOCAL_LAB_PORT=18780 bash start.sh --test.
-- Do not update the tools/matomo-agent-skills submodule pin or edit files inside it in passing. Make a pin update its own commit.
+- Do not update the tools/matomo-agent-skills or MatomoHide submodule pins or edit files inside them in passing. Make a pin update its own commit. Change MatomoHide in https://github.com/mgknetcom/matomo-hide, then bump the pin here.

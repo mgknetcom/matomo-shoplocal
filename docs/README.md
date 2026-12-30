@@ -47,4 +47,4 @@ If sales look empty, check the selected site, date and coverage before reimporti
 
 ## What the second plugin does
 
-**MatomoHide** hides paid-feature preview sections from the reporting menu and widget picker. ShopLocal supplies the sales reports and settings described above. See [MatomoHide installation, scope and removal](../MatomoHide/README.md).
+**MatomoHide** hides paid-feature preview sections from the reporting menu and widget picker. ShopLocal supplies the sales reports and settings described above. See [MatomoHide installation, scope and removal](https://github.com/mgknetcom/matomo-hide#readme).

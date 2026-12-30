@@ -8,7 +8,7 @@ A self-hosted ecommerce reporting plugin for Matomo On-Premise. Import daily sal
 
 ## Automatic Docker lab
 
-The lab also installs [MatomoHide](MatomoHide/README.md), a separate Matomo plugin for hiding paid-feature previews. Build its own ZIP with `bash package.sh MatomoHide`.
+The lab also installs [MatomoHide](https://github.com/mgknetcom/matomo-hide), a separate Matomo plugin for hiding paid-feature previews. It is developed in its own repository and pinned here as the MatomoHide submodule; start.sh fetches it. Build its ZIP with `bash package.sh MatomoHide`.
 
 From a trusted checkout run the following command with Docker Compose v2, Bash and OpenSSL. On Windows, use Git Bash with Docker Desktop running. If the checkout predates the line-ending rules, refresh the shell scripts and CSV fixtures with LF line endings.
 

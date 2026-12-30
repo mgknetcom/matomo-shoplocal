@@ -1,6 +1,9 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
+if ! test -f MatomoHide/plugin.json; then
+    git submodule update --init MatomoHide
+fi
 if ! test -f .env; then
     db_password=$(openssl rand -hex 20)
     admin_password=$(openssl rand -hex 18)
