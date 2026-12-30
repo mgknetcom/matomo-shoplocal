@@ -6,7 +6,7 @@ Import daily product snapshots from a trusted local operator, inspect coverage a
 
 ## Collection setup
 
-Read the [launch checklist](https://github.com/mgknetcom/shoplocal/blob/main/TODO.md) before enabling a source. Run php console shoplocal:collect 1 from the Matomo root as the scheduler user to inspect configuration without network access. The ZIP contains no credentials.
+Read the [launch checklist](https://github.com/mgknetcom/matomo-shoplocal/blob/main/TODO.md) before enabling a source. Run php console shoplocal:collect 1 from the Matomo root as the scheduler user to inspect configuration without network access. The ZIP contains no credentials.
 
 ## FAQ
 
@@ -16,4 +16,4 @@ No. It stores session counts, selected numeric aggregates and collection status.
 
 ### Where are the instructions?
 
-See the [installation and import guide](https://github.com/mgknetcom/shoplocal#readme). Test upgrades on a backup before using real data.
+See the [installation and import guide](https://github.com/mgknetcom/matomo-shoplocal#readme). Test upgrades on a backup before using real data.

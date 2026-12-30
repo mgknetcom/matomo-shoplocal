@@ -40,7 +40,7 @@ Checked items describe code and synthetic checks. **No production store or provi
 
 ## P0 — Launch collection first
 
-1. [ ] Install the [release ZIP](https://github.com/mgknetcom/shoplocal/releases) on staging. Follow [installation and rollback](README.md#install-on-a-test-server). Back up the entire database and application files, restore into a separate instance, check site isolation and test both admin and viewer permissions. Use a dedicated store site and its local timezone.
+1. [ ] Install the [release ZIP](https://github.com/mgknetcom/matomo-shoplocal/releases) on staging. Follow [installation and rollback](README.md#install-on-a-test-server). Back up the entire database and application files, restore into a separate instance, check site isolation and test both admin and viewer permissions. Use a dedicated store site and its local timezone.
    - [x] Local rehearsal with synthetic data. Restore the Matomo files and MariaDB dump into an independent Compose project and verify ShopLocal's stored imports. The smoke suite checks that a site admin can export only their own site's sales and a viewer cannot export sales.
 2. [ ] Inventory existing storefront tags, customer consent, order keys, upstream exports and earliest available dates. Confirm whether GA4 event export already exists. Preserve available history before providers expire it. Avoid adding duplicate page, cart or purchase tags.
 3. [ ] Set up a reliable server-side Matomo scheduler with PHP cURL, a trusted CA store, accurate clock and the same environment as the manual check. Provision only read access. Use [collection.env.example](collection.env.example) as a list of variable names. Supply values through the scheduler secret manager, outside Git, the web root and the plugin. Change suffix 1 to the actual numeric site ID. The example is not loaded automatically. Never paste secrets into issues or test fixtures.
@@ -105,7 +105,7 @@ All table names use the Matomo prefix followed by shoplocal_. Local data survive
 
 ## Evidence required before relying on the data
 
-- [x] Synthetic checks cover clean installation, schema upgrades in the local demo, repeated batches, two variants in one order, corrections, partial refunds, currencies, incomplete days, stock gaps, journey outcomes, buyer cohorts, forecast holdout and alert suppression. Run composer lint, bash start.sh and bash smoke.sh on a disposable checkout. See [CI](https://github.com/mgknetcom/shoplocal/actions).
+- [x] Synthetic checks cover clean installation, schema upgrades in the local demo, repeated batches, two variants in one order, corrections, partial refunds, currencies, incomplete days, stock gaps, journey outcomes, buyer cohorts, forecast holdout and alert suppression. Run composer lint, bash start.sh and bash smoke.sh on a disposable checkout. See [CI](https://github.com/mgknetcom/matomo-shoplocal/actions).
 - [x] Collection fixtures exercise a two-page catalog, string IDs, null and negative stock, failed second page, repeated import, quantity fields, Clarity numeric filtering, disabled credentials and bounded gap selection.
 - [ ] One real product, seven closed store dates. Require 7/7 verified dates and zero unexplained differences in distinct orders, quantities, discounts, refunds and net minor units by currency. Repeat after a late adjustment and replay.
 - [ ] Compare every enabled provider to its source at the same scope and time. Simulate downtime and expired credentials. Verify the last trusted data offline. Restore the complete plugin on a second staging instance.

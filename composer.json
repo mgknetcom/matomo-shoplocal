@@ -1,5 +1,5 @@
 {
-  "name": "mgknetcom/shoplocal",
+  "name": "mgknetcom/matomo-shoplocal",
   "description": "Development tools for ShopLocal",
   "license": "GPL-3.0-or-later",
   "repositories": [{"type":"vcs","url":"https://github.com/matomo-org/matomo-coding-standards.git"}],
