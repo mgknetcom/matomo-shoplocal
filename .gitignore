@@ -1,0 +1,7 @@
+.env*
+dist/
+__pycache__/
+*.sql
+*.zip
+*.tgz
+.DS_Store
