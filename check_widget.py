@@ -18,6 +18,8 @@ assert '40.91%' not in widget('margin','period=day&date=2024-01-08')
 assert 'Suggested units' not in widget('stock','period=day&date=2024-01-14')
 assert 'Return views' not in widget('productJourney','period=day&date=2024-01-18&product=X')
 assert 'Unlinked orders:' not in widget('cohorts','period=range&date=2024-01-08,2024-01-14')
+assert 'Verified dates' not in widget('overview','period=day&date=2024-01-14')
+assert 'Expected net per buyer' not in widget('outlook','period=day&date=2024-01-14')
 page=client.open(url+'?module=Login').read().decode()
 nonce=re.search('id="login_form_nonce" value="([^"]+)',page)[1]
 password=dict(line.split('=',1) for line in Path('.env').read_text().splitlines() if '=' in line)['ADMIN_PASSWORD']
@@ -76,3 +78,10 @@ assert 'Unlinked orders: 5/8' in cohort
 assert '<td>2024-01</td><td>EUR</td><td>2</td><td>1</td><td>3</td><td>2400</td><td>1</td><td>1200</td><td>50%</td>' in cohort
 assert 'a'*64 not in cohort and '90071992547409930' not in cohort
 print('OK: repeat buyers, interval, observed value and unlinked orders')
+overview=widget('overview','period=day&date=2024-01-14')
+assert 'Verified dates: 7/14' in overview and 'Check Shopify imports' in overview
+assert 'Repeat buyers / linked buyers this week 1/2' in overview and 'action=outlook' in overview
+assert '<td>2800</td>' in overview and 'ShopLocal_' not in overview
+outlook=widget('outlook','period=day&date=2024-01-14')
+assert '7/210' in outlook and 'Unlinked orders: 5' in outlook and 'Repeat · recent' in outlook
+print('OK: admin-only overview, customer segments and data gap warnings')

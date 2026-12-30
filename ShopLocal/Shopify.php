@@ -34,7 +34,7 @@ final class Shopify
         return $rows;
     }
 
-    public static function replace(int $site, string $day, array $rows): void
+    public static function replace(int $site, string $day, array $rows, bool $emptyOnly = false): void
     {
         self::bounds($site, $day);
         $seen = [];
@@ -69,6 +69,9 @@ final class Shopify
                 ON DUPLICATE KEY UPDATE status="complete",updated_utc=UTC_TIMESTAMP()', $args);
             $where = ' WHERE idsite=? AND day=?';
             $existing = Db::fetchOne('SELECT COUNT(*) FROM ' . ShopLocal::table() . $where, $args);
+            if ($emptyOnly && ($existing || $rows)) {
+                throw new \RuntimeException('Cannot certify a populated day as empty');
+            }
             if ($existing && !Db::fetchOne('SELECT COUNT(*) FROM ' . ShopLocal::lines() . $where, $args)) {
                 throw new \RuntimeException('Existing non-Shopify snapshots. Choose a dedicated site.');
             }
@@ -80,6 +83,7 @@ final class Shopify
             Db::query('INSERT INTO ' . ShopLocal::table() . ' (idsite,day,product,currency,orders,net,imported_at)
                 SELECT idsite,day,product,currency,COUNT(DISTINCT order_id),SUM(gross-discount-refund),UTC_TIMESTAMP()
                 FROM ' . ShopLocal::lines() . $where . ' GROUP BY idsite,day,product,currency', $args);
+            Monitor::mark($site, $day, true);
             Db::query('COMMIT');
         } catch (\Throwable $e) {
             Db::query('ROLLBACK');

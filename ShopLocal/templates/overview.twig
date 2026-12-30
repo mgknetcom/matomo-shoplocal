@@ -1,0 +1,20 @@
+<h3>{{ week }} — {{ end }}</h3>
+<p>{{ 'ShopLocal_DashNote'|translate }} {{ covered }}/14</p>
+{% for key, details in signals %}
+<p><strong>{{ ('ShopLocal_' ~ (key|split(':')|first))|translate }}</strong> · {{ details }}</p>
+{% endfor %}
+{% if sales %}
+<table class="dataTable">
+<thead><tr>{% for key in ['Currency','Orders','Net','PriorOrders','PriorNet','Change'] %}<th>{{ ('ShopLocal_' ~ key)|translate }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in sales %}<tr>{% for value in row %}<td>{{ value ?? '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+{% endif %}
+<p>{{ 'ShopLocal_Tracked'|translate }} {{ stock.tracked }} · {{ 'ShopLocal_OutOfStock'|translate }} {{ stock.empty_count ?? '—' }}</p>
+{% for row in buyers %}<p>{{ row.currency }} · {{ 'ShopLocal_WeeklyBuyers'|translate }} {{ row.returning_count }}/{{ row.linked }}</p>{% endfor %}
+{% for source in sources %}<p>{{ source.source }} · {{ source.day }} · {{ source.status }}</p>{% endfor %}
+<h3>{{ 'ShopLocal_OpenAlerts'|translate }}</h3>
+{% for alert in active %}
+<p><strong>{{ ('ShopLocal_' ~ (alert.signal_key|split(':')|first))|translate }}</strong> · {{ alert.details }} · {{ alert.opened }} — {{ alert.checked }}</p>
+{% else %}<p>{{ 'ShopLocal_NoneSaved'|translate }}</p>{% endfor %}
+
+<ul>{% for label,query in links %}<li><a href="index.php?{{ query }}" target="_blank" rel="noopener">{{ ('ShopLocal_' ~ label)|translate }}</a></li>{% endfor %}</ul>

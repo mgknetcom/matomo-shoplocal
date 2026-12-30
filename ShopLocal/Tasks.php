@@ -9,6 +9,7 @@ class Tasks extends \Piwik\Plugin\Tasks
         $this->daily('syncClarity');
         $this->daily('syncShopify');
         $this->daily('syncReports');
+        $this->hourly('refreshAlerts');
     }
 
     public function syncClarity()
@@ -35,6 +36,7 @@ class Tasks extends \Piwik\Plugin\Tasks
                 try {
                     Shopify::replace($id, $day, ShopifyApi::download($id, $day));
                 } catch (\Throwable $e) {
+                    Monitor::mark($id, $day, false);
                     $failed[] = $id . '/' . $day;
                     break;
                 }
@@ -63,6 +65,14 @@ class Tasks extends \Piwik\Plugin\Tasks
         }
         if ($failed) {
             throw new \RuntimeException('Provider refresh failed for ' . implode(', ', $failed));
+        }
+    }
+
+    public function refreshAlerts()
+    {
+        foreach (\Piwik\Plugins\SitesManager\API::getInstance()->getAllSitesId() as $id) {
+            $zone = new \DateTimeZone(\Piwik\Site::getTimezoneFor($id));
+            Monitor::refresh($id, (new \DateTimeImmutable('yesterday', $zone))->format('Y-m-d'));
         }
     }
 }

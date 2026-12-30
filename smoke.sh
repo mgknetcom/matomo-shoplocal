@@ -70,3 +70,10 @@ done
 sed 's/,500$/,400/' tests/shopify.csv | shopify_day
 docker compose exec -T --user www-data app php -d display_errors=1 < tests/revised.php
 shopify_day < tests/shopify.csv
+docker compose exec -T --user www-data app php -d display_errors=1 < tests/monitor.php
+docker compose exec -T --user www-data app php console shoplocal:shopify 1 2023-01-01 --empty
+if docker compose exec -T --user www-data app php console shoplocal:shopify 1 2024-01-08 --empty >/dev/null 2>&1; then
+    echo 'Populated sales date incorrectly cleared'
+    exit 1
+fi
+docker compose exec -T --user www-data app php console scheduled-tasks:run 'Piwik\Plugins\ShopLocal\Tasks.refreshAlerts'

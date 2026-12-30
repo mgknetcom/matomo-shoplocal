@@ -68,6 +68,7 @@ class Import extends \Piwik\Plugin\ConsoleCommand
                 ) {
                     throw new \RuntimeException('Use shoplocal:shopify to revise an existing Shopify day');
                 }
+                \Piwik\Plugins\ShopLocal\Monitor::mark($site, $key, false);
             }
             if ($status === 'complete') {
                 Db::query('DELETE FROM ' . ShopLocal::table() . ' WHERE idsite=? AND day=?', [$site,$day]);

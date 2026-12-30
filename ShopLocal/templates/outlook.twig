@@ -1,0 +1,9 @@
+<h3>{{ end }} · {{ covered }}/210</h3>
+<p>{{ 'ShopLocal_Model'|translate }}</p>
+{% if limited %}<p>{{ 'ShopLocal_TooMany'|translate }}</p>{% else %}
+<p>{{ 'ShopLocal_Unmapped'|translate }} {{ missing }} · {{ 'ShopLocal_Minimums'|translate }}</p>
+<table class="dataTable">
+<thead><tr>{% for key in ['Currency','Segment','Customers','Train','Test','Value','Risk','Error','Gap'] %}<th>{{ ('ShopLocal_' ~ key)|translate }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in segments %}<tr>{% for key,value in row %}<td>{% if key == 'label' %}{{ ('ShopLocal_' ~ value)|translate }}{% else %}{{ value ?? '—' }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+{% endif %}

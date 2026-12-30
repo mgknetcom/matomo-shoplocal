@@ -42,3 +42,32 @@ php console shoplocal:customers 1 < tests/customers.csv
 Open **ShopLocal — observed customer cohorts** for 8–14 January 2024 after running the demo. Five of eight orders lack a link. The other three belong to two EUR buyers. One bought again the next day. Average observed net sales per linked buyer are EUR 12.00 and the repeat share is 50%. The report reads current Shopify lines, so refunds and corrections affect amounts without reimporting customer keys.
 
 Cohorts use the first linked purchase within the selected period, grouped by month and currency. Net amounts use minor units. Intervals use calendar days between the first and second observed orders of repeat buyers. Fully refunded orders still count as orders. Unlinked orders are shown separately and excluded from buyer calculations. An incomplete history can change every estimate. These are descriptive statistics, not lifetime value or churn predictions. Select a narrower period if the report exceeds 50,000 orders.
+
+## Operations overview and automatic alerts (0.9.2)
+
+Add **ShopLocal — operations overview** and **ShopLocal — 90-day customer outlook** from the Ecommerce widget picker as a site administrator. Both use the selected period end, capped at yesterday in the site's timezone. For a demo select 14 January 2024. The fixture has seven verified dates, two linked EUR buyers and one repeat buyer. Missing history should prevent both the weekly comparison and predictions.
+
+The overview shows the most recent seven closed dates against the preceding seven, by currency. Counts are distinct orders across products. Merchandise net is in minor units. The repeat ratio counts linked buyers placing multiple orders within the displayed week. Stock uses the exact end date. Provider rows show the last available status through that date. Links open individual reports. The acquisition report has its own latest-60 scope.
+
+Matomo schedules refreshAlerts hourly. A running Matomo scheduler is required. To check the task on a test server run:
+
+~~~sh
+php console scheduled-tasks:run 'Piwik\Plugins\ShopLocal\Tasks.refreshAlerts'
+~~~
+
+The upper warnings are recalculated for the selected end date. The saved alerts section always shows the scheduler's latest active signals for yesterday, with first and last evaluation dates. A unique site and signal key prevents repeated alerts. Resolved alerts are removed on refresh. This is a local inbox without email, webhooks, assignment or permanent audit history.
+
+- Check import coverage first. Missing or failed Shopify dates suppress the sales comparison. Old snapshots remain visible for diagnosis. Reimport trusted dates after upgrading from 0.9.1 because the previous version did not distinguish generic snapshots from Shopify coverage.
+- Only certify an independently verified empty date with php console shoplocal:shopify 1 YYYY-MM-DD --empty. This command rejects populated dates. Never fill gaps automatically.
+- A sales warning requires all 14 dates, at least ten preceding-week orders in that currency, positive baseline revenue and a decline of 20% or more. Check refunds, stock and traffic before attributing a cause.
+- A recorded zero closing stock triggers a stock warning. Missing stock is unknown. A failed latest acquisition report triggers a provider warning. A delayed but successful report is not classified as failed.
+
+## Customer forecast and validation
+
+The outlook groups customers by currency, one versus multiple orders in 30 days, and most recent order within 14 days versus earlier. A buyer can occur in two currencies. Only linked customers active in each observation window are included. Estimates are segment averages. No individual customer scores leave the database.
+
+Three observation dates are the selected cutoff minus 180 days, minus 90 days and the cutoff itself. For each date, only orders in the trailing 30 days determine segment membership. The first two cohorts have subsequent, non-overlapping 90-day outcome windows. The oldest cohort predicts the second cohort. The widget shows mean absolute error per buyer in minor units and the absolute difference in non-return rates in percentage points. The deployed estimate pools the two historical cohorts to predict the current segment.
+
+The value forecast covers future merchandise net sales per buyer over 90 days. Non-return means no further observed order in that currency within 90 days. Neither represents lifetime profit or permanent customer loss. Refunds and historical corrections can revise earlier data. This retrospective check does not recreate past database versions.
+
+Estimates are hidden below 210 complete Shopify days, with any unlinked order, or below 20 training and 10 validation buyer observations for a segment. Above 50,000 orders the outlook stops. These thresholds are initial safeguards. Inspect the error measures and validate on real store history before using projections for decisions.
